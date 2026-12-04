@@ -73,7 +73,7 @@
       { titre: "Menu", champs: [LISTE_LIENS("nav.liens", "Liens du menu"), T("nav.connexion", "Bouton connexion"), T("nav.inscription", "Bouton inscription")] },
     ] },
     { id: "accueil", titre: "Accueil · haut de page", intro: "Le grand titre, le texte d'accroche et le morceau affiché sur l'écran du poste.", groupes: [
-      { titre: "Accroche", champs: [Z("hero.titre", "Grand titre", "Un retour à la ligne = saut de ligne."), Z("hero.chapeau", "Texte d'accroche"), T("hero.essai", "Texte sous le bouton Écouter"), T("hero.mention", "Mention sous le poste")] },
+      { titre: "Accroche", champs: [Z("hero.titre", "Grand titre", "Un retour à la ligne = saut de ligne."), Z("hero.chapeau", "Texte d'accroche"), T("hero.essai", "Texte sous le bouton Chanter"), T("hero.mention", "Mention sous le poste")] },
       { titre: "Morceau affiché sur l'écran", champs: [T("exemple.titre", "Titre"), T("exemple.artiste", "Artiste"), { t: "nombre", c: "exemple.score", l: "Pourcentage" }, { t: "select", c: "exemple.source", l: "Source", options: ["Mélodie + paroles", "Paroles", "Mélodie"] }, T("exemple.paroles", "Paroles reconnues"), T("exemple.passage", "Passage (m:ss)")] },
     ] },
     { id: "verification", titre: "Vérification des paroles", intro: "La démonstration mot à mot.", groupes: [

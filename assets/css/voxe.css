@@ -508,3 +508,10 @@ button { cursor: pointer; }
 :root[data-theme="sombre"] .champ input[aria-invalid="true"] { border-color: #E58A8A; box-shadow: 0 0 0 1px #E58A8A; }
 :root[data-theme="sombre"] .champ__erreur { color: #E58A8A; }
 :root[data-theme="sombre"] .suggestions { box-shadow: 0 10px 24px -6px rgba(0, 0, 0, .45); }
+
+/* Volume des extraits */
+.volume { display: flex; align-items: center; gap: 8px; }
+.volume .icone-btn { width: 36px; height: 36px; }
+.volume input[type="range"] { width: 92px; accent-color: var(--taupe); cursor: pointer; }
+.volume__pct { min-width: 38px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; opacity: .7; }
+@media (max-width: 1000px) { .volume input[type="range"], .volume__pct { display: none; } }

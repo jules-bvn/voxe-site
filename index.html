@@ -21,7 +21,13 @@
         <ul class="nav__liens" data-c-liste="nav"></ul>
       </nav>
       <div class="nav__compte">
-        <button class="theme-bascule" type="button" data-theme-bascule aria-label="Changer de thème"></button>
+        <div class="volume" data-volume>
+        <button class="icone-btn" type="button" data-muet aria-label="Couper le son"></button>
+        <label class="sr-only" for="volume-curseur">Volume des extraits</label>
+        <input id="volume-curseur" type="range" min="0" max="100" step="1" value="80" data-curseur>
+        <span class="volume__pct" data-volume-pct>80 %</span>
+      </div>
+      <button class="theme-bascule" type="button" data-theme-bascule aria-label="Changer de thème"></button>
         <a class="btn btn--secondaire" href="connexion.html" data-c="nav.connexion">Connexion</a>
         <a class="btn btn--principal" href="connexion.html?mode=inscription" data-c="nav.inscription">Créer un compte</a>
       </div>
@@ -41,12 +47,12 @@
           <ul class="touches" aria-label="Favoris, touches 1 à 6"></ul>
         </div>
         <div class="facade__commandes">
-          <button class="bouton-ecoute" type="button" data-etat="repos" aria-label="Écouter">
+          <button class="bouton-ecoute" type="button" data-etat="repos" aria-label="Chanter">
             <svg class="bouton-ecoute__anneau" viewBox="0 0 184 184" aria-hidden="true"><circle cx="92" cy="92" r="90"></circle></svg>
             <span class="bouton-ecoute__disque">
               <svg class="i" aria-hidden="true"><use href="#i-micro"></use></svg>
               <span class="bouton-ecoute__stop"></span>
-              <span class="t-legende bouton-ecoute__libelle">Écouter</span>
+              <span class="t-legende bouton-ecoute__libelle">Chanter</span>
             </span>
           </button>
           <p class="facade__essai" data-essai>1 écoute sans compte</p>

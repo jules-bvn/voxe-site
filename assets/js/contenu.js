@@ -102,7 +102,7 @@ window.VOXE_CONTENU = {
     "placeholderParoles": "Chante, ou tape les paroles dont tu te souviens",
     "aide": "Mal compris ? Corrige le texte : Voxe retiendra la correction.",
     "note": "Les versions live, remix ou karaoké passent après l'original.",
-    "pretTitre": "Appuie sur Écouter",
+    "pretTitre": "Appuie sur Chanter",
     "pretSous": "Chante ou fredonne près du micro"
   },
   "demo": {

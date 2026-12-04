@@ -32,6 +32,8 @@
     corbeille: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
     soleil: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
     lune: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    son: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+    muet: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
     sortie: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
   };
   function injecterSprite() {
@@ -124,7 +126,7 @@
     touches: () => { const t = lire("voxe.touches", null); return Array.isArray(t) && t.length === 6 ? t : [null, null, null, null, null, null]; },
     enregistrerTouche(i, piste) { const t = this.touches(); t[i] = piste ? { titre: piste.titre, artiste: piste.artiste, score: piste.score, source: piste.source, paroles: piste.paroles || "", offset_ms: piste.offset_ms || 0, preview_url: piste.preview_url || "" } : null; ecrire("voxe.touches", t); return t; },
 
-    reglages: () => Object.assign({ mode: "melodie-paroles", duree: 12, pays: "principal" }, lire("voxe.reglages", {})),
+    reglages: () => Object.assign({ mode: "melodie-paroles", duree: 12, pays: "principal", volume: 80, volumeAvantMuet: 80 }, lire("voxe.reglages", {})),
     enregistrerReglages(r) { ecrire("voxe.reglages", Object.assign(this.reglages(), r)); },
 
     essaiUtilise: () => lire("voxe.essai", false),
@@ -246,9 +248,9 @@
     }
     _etat(e) {
       this.etat = e; this.bouton.dataset.etat = e;
-      const libelles = { repos: "Écouter", ecoute: "Arrêter l'écoute", analyse: "Analyse en cours" };
+      const libelles = { repos: "Chanter", ecoute: "Arrêter l'écoute", analyse: "Analyse en cours" };
       this.bouton.setAttribute("aria-label", libelles[e]);
-      const lib = Voxe.$(".bouton-ecoute__libelle", this.bouton); if (lib) lib.textContent = e === "ecoute" ? "Stop" : e === "analyse" ? "Analyse" : "Écouter";
+      const lib = Voxe.$(".bouton-ecoute__libelle", this.bouton); if (lib) lib.textContent = e === "ecoute" ? "Stop" : e === "analyse" ? "Analyse" : "Chanter";
       this.bouton.disabled = e === "analyse";
     }
     async basculer() {
@@ -436,6 +438,36 @@
     return extraits.get(k);
   };
 
+  /* ---------------- Volume des extraits (comme l'appli : courbe (v/100)^2.3, clic sur l'icône = muet) ---------------- */
+  Voxe.volume = {
+    get niveau() { const v = Number(Voxe.store.reglages().volume); return Number.isFinite(v) ? v : 80; },
+    get gain() { return this.niveau <= 0 ? 0 : Math.pow(this.niveau / 100, 2.3); },
+    regler(v) {
+      v = Math.max(0, Math.min(100, Math.round(v)));
+      Voxe.store.enregistrerReglages(v > 0 ? { volume: v, volumeAvantMuet: v } : { volume: 0 });
+      if (Voxe.Lecteur.audio) Voxe.Lecteur.audio.volume = this.gain;
+      this.peindre();
+    },
+    basculerMuet() { this.regler(this.niveau > 0 ? 0 : (Voxe.store.reglages().volumeAvantMuet || 80)); },
+    peindre() {
+      const n = this.niveau;
+      Voxe.$$("[data-volume]").forEach((bloc) => {
+        const c = Voxe.$("[data-curseur]", bloc), m = Voxe.$("[data-muet]", bloc), p = Voxe.$("[data-volume-pct]", bloc);
+        if (c) c.value = String(n);
+        if (p) p.textContent = n + " %";
+        if (m) { m.innerHTML = Voxe.icone(n === 0 ? "muet" : "son"); m.setAttribute("aria-label", n === 0 ? "Remettre le son" : "Couper le son"); }
+      });
+    },
+    init() {
+      Voxe.$$("[data-volume]").forEach((bloc) => {
+        const c = Voxe.$("[data-curseur]", bloc), m = Voxe.$("[data-muet]", bloc);
+        if (c) c.addEventListener("input", () => this.regler(Number(c.value)));
+        if (m) m.addEventListener("click", () => this.basculerMuet());
+      });
+      this.peindre();
+    },
+  };
+
   Voxe.Lecteur = {
     audio: null, bouton: null, minuteur: null, jeton: 0,
     etiquette(bouton, contenu) { const s = Voxe.$("span", bouton); if (s) s.textContent = contenu; },
@@ -448,7 +480,7 @@
       bouton.removeAttribute("aria-busy");
       if (!url) { this.arreter(); Voxe.toast("Pas d'extrait disponible pour ce titre."); return; }
       let reste = duree;
-      this.audio = new Audio(url);
+      this.audio = new Audio(url); this.audio.volume = Voxe.volume.gain;
       bouton.dataset.lecture = "true"; bouton.innerHTML = `${Voxe.icone("pause", bouton.classList.contains("ecran__extrait") ? "i-s" : "")}<span>${reste} s</span>`;
       this.audio.play().catch(() => { if (jeton === this.jeton) { this.arreter(); Voxe.toast("Impossible de lire l'extrait."); } });
       this.minuteur = setInterval(() => { reste--; if (reste <= 0) return this.arreter(); this.etiquette(bouton, `${reste} s`); }, 1000);
@@ -464,7 +496,7 @@
   };
 
   /* ---------------- Init commune ---------------- */
-  const init = () => { injecterSprite(); Voxe.Theme.monter(); };
+  const init = () => { injecterSprite(); Voxe.Theme.monter(); Voxe.volume.init(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
 })();

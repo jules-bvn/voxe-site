@@ -24,7 +24,7 @@
     pays: () => pays.value,
     auResultat: (rep) => traiter(rep),
   });
-  poste.ecran.message("Prêt", (Voxe.contenu.ecoute || {}).pretTitre || "Appuie sur Écouter", (Voxe.contenu.ecoute || {}).pretSous || "", Voxe.config.demo ? "Mode démonstration · résultats fictifs" : "");
+  poste.ecran.message("Prêt", (Voxe.contenu.ecoute || {}).pretTitre || "Appuie sur Chanter", (Voxe.contenu.ecoute || {}).pretSous || "", Voxe.config.demo ? "Mode démonstration · résultats fictifs" : "");
 
   function traiter(rep) {
     resultats = rep.resultats || [];
