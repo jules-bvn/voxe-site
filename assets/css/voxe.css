@@ -462,7 +462,7 @@ button { cursor: pointer; }
 @media (max-width: 1180px) {
   .facade { grid-template-columns: 1fr; justify-items: stretch; }
   .facade__commandes { grid-template-columns: auto 1fr; justify-items: start; align-items: center; column-gap: 32px; }
-  .facade__commandes .bouton-ecoute { grid-row: span 4; }
+  .facade__commandes .bouton-ecoute { grid-row: span 5; }
   .poste { grid-template-columns: 1fr; }
   .poste .facade { grid-template-columns: 1fr; }
   .fredonne { grid-template-columns: 1fr; gap: 48px; }
@@ -515,3 +515,8 @@ button { cursor: pointer; }
 .volume input[type="range"] { width: 92px; accent-color: var(--taupe); cursor: pointer; }
 .volume__pct { min-width: 38px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; opacity: .7; }
 @media (max-width: 1000px) { .volume input[type="range"], .volume__pct { display: none; } }
+
+/* Écoute : bouton Recommencer et état pause */
+.recommencer { justify-self: center; }
+.recommencer[hidden] { display: none; }
+.bouton-ecoute[data-etat="pause"] .bouton-ecoute__disque { opacity: .85; }

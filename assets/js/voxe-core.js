@@ -236,6 +236,7 @@
       this.barres.forEach((b, i) => { const x = this.niveaux[i]; if (x == null) { b.style.height = "4px"; b.classList.remove("on"); } else { b.style.height = Math.round(4 + Math.min(1, Math.sqrt(x) * 1.6) * 24) + "px"; b.classList.add("on"); } });
       if (this.chrono) this.chrono.textContent = `00:${String(Math.floor(t)).padStart(2, "0")}`;
     }
+    statut(texte) { const st = Voxe.$(".ecran__statut", this.el); if (st && st.lastChild) st.lastChild.textContent = texte; }
     analyse() { this.message("Analyse", "On cherche…", "Mélodie et paroles comparées en parallèle"); this.el.dataset.etat = "ecoute"; }
   };
 
@@ -244,24 +245,31 @@
     constructor({ bouton, ecran, options, auResultat, avantDepart }) {
       this.bouton = bouton; this.ecran = ecran; this.options = options; this.auResultat = auResultat; this.avantDepart = avantDepart;
       this.etat = "repos"; this.anneau = Voxe.$(".bouton-ecoute__anneau circle", bouton);
+      this.recommencer = bouton.parentElement && Voxe.$("[data-recommencer]", bouton.parentElement);
       bouton.addEventListener("click", () => this.basculer());
+      if (this.recommencer) this.recommencer.addEventListener("click", () => this.annuler());
+      this._boucle = (t) => this.boucle(t);
     }
     _etat(e) {
       this.etat = e; this.bouton.dataset.etat = e;
-      const libelles = { repos: "Chanter", ecoute: "Arrêter l'écoute", analyse: "Analyse en cours" };
+      const libelles = { repos: "Chanter", ecoute: "Mettre en pause", pause: "Reprendre", analyse: "Analyse en cours" };
       this.bouton.setAttribute("aria-label", libelles[e]);
-      const lib = Voxe.$(".bouton-ecoute__libelle", this.bouton); if (lib) lib.textContent = e === "ecoute" ? "Stop" : e === "analyse" ? "Analyse" : "Chanter";
+      const lib = Voxe.$(".bouton-ecoute__libelle", this.bouton); if (lib) lib.textContent = { repos: "Chanter", ecoute: "Pause", pause: "Reprendre", analyse: "Analyse" }[e];
       this.bouton.disabled = e === "analyse";
+      if (this.recommencer) this.recommencer.hidden = !(e === "ecoute" || e === "pause");
     }
+    // Comme dans l'appli : un clic met en pause / reprend ; « Recommencer » annule la session.
     async basculer() {
-      if (this.etat === "ecoute") return this.arreter();
+      if (this.etat === "ecoute") return this.pause();
+      if (this.etat === "pause") return this.reprendre();
       if (this.etat !== "repos") return;
       if (this.avantDepart && this.avantDepart() === false) return;
       await this.demarrer();
     }
     async demarrer() {
       const opts = this.options();
-      this.chunks = []; this.debut = performance.now(); this.duree = opts.duree;
+      Voxe.Lecteur.arreter();
+      this.chunks = []; this.duree = opts.duree; this.accumule = 0; this.reprise = 0; this.dernier = 0; this.annule = false;
       this._etat("ecoute");
       this.ecran.ecoute(`${opts.mode === "melodie" ? "Mélodie seule" : "Mélodie + paroles"} · ${opts.duree} s`);
       try {
@@ -271,26 +279,53 @@
         this.ecran.message("Micro indisponible", "Autorise le micro pour chanter", "Clique sur le cadenas à gauche de l'adresse, puis « Micro : autoriser ».");
         return;
       }
+      if (this.annule) return this._liberer(); // « Recommencer » pressé pendant l'autorisation du micro
       const AC = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AC();
       const src = this.ctx.createMediaStreamSource(this.flux);
       this.analyseur = this.ctx.createAnalyser(); this.analyseur.fftSize = 1024; src.connect(this.analyseur);
-      const buf = new Float32Array(this.analyseur.fftSize);
+      this.buf = new Float32Array(this.analyseur.fftSize);
       try { this.rec = new MediaRecorder(this.flux); this.rec.ondataavailable = (ev) => ev.data.size && this.chunks.push(ev.data); this.rec.start(250); } catch (e) { this.rec = null; }
-      let dernier = 0;
-      const boucle = (t) => {
-        if (this.etat !== "ecoute") return;
-        const ecoule = (t - this.debut) / 1000;
-        if (t - dernier > 90) {
-          dernier = t; this.analyseur.getFloatTimeDomainData(buf);
-          let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
-          this.ecran.niveau(Math.sqrt(s / buf.length) * 3, ecoule);
-        }
-        if (this.anneau) this.anneau.style.strokeDashoffset = String(565.5 * (1 - Math.min(1, ecoule / this.duree)));
-        if (ecoule >= this.duree) return this.arreter();
-        this.raf = requestAnimationFrame(boucle);
-      };
-      this.raf = requestAnimationFrame(boucle);
+      this.reprise = performance.now();
+      this.raf = requestAnimationFrame(this._boucle);
+    }
+    boucle(t) {
+      if (this.etat !== "ecoute") return;
+      const ecoule = (this.accumule + (t - this.reprise)) / 1000; // le temps en pause ne compte pas
+      if (t - this.dernier > 90) {
+        this.dernier = t; this.analyseur.getFloatTimeDomainData(this.buf);
+        let s = 0; for (let i = 0; i < this.buf.length; i++) s += this.buf[i] * this.buf[i];
+        this.ecran.niveau(Math.sqrt(s / this.buf.length) * 3, ecoule);
+      }
+      if (this.anneau) this.anneau.style.strokeDashoffset = String(565.5 * (1 - Math.min(1, ecoule / this.duree)));
+      if (ecoule >= this.duree) return this.arreter();
+      this.raf = requestAnimationFrame(this._boucle);
+    }
+    pause() {
+      if (this.etat !== "ecoute" || !this.reprise) return; // micro pas encore autorisé : on ignore le clic
+      cancelAnimationFrame(this.raf);
+      this.accumule += performance.now() - this.reprise;
+      try { this.rec && this.rec.state === "recording" && this.rec.pause(); } catch (e) {}
+      this._etat("pause"); this.ecran.statut("Écoute en pause · clique pour continuer");
+    }
+    reprendre() {
+      if (this.etat !== "pause") return;
+      try { this.rec && this.rec.state === "paused" && this.rec.resume(); } catch (e) {}
+      this._etat("ecoute"); this.ecran.statut("Écoute en cours");
+      this.reprise = performance.now(); this.raf = requestAnimationFrame(this._boucle);
+    }
+    _liberer() {
+      this.flux && this.flux.getTracks().forEach((t) => t.stop());
+      this.ctx && this.ctx.close().catch(() => {});
+      this.flux = null; this.ctx = null;
+      if (this.anneau) this.anneau.style.strokeDashoffset = "565.5";
+    }
+    annuler() {
+      if (this.etat !== "ecoute" && this.etat !== "pause") return;
+      this.annule = true; cancelAnimationFrame(this.raf);
+      if (this.rec) { this.rec.onstop = null; try { this.rec.state !== "inactive" && this.rec.stop(); } catch (e) {} }
+      this.chunks = []; this._liberer(); this._etat("repos");
+      this.ecran.message("Session annulée", "Appuie sur Chanter pour recommencer", "Rien n'a été envoyé.");
     }
     async arreter() {
       if (this.etat !== "ecoute") return;
@@ -300,9 +335,7 @@
         if (!this.rec || this.rec.state === "inactive") return res(new Blob(this.chunks));
         this.rec.onstop = () => res(new Blob(this.chunks, { type: this.rec.mimeType || "audio/webm" })); this.rec.stop();
       });
-      this.flux && this.flux.getTracks().forEach((t) => t.stop());
-      this.ctx && this.ctx.close();
-      if (this.anneau) this.anneau.style.strokeDashoffset = "565.5";
+      this._liberer();
       try {
         const reponse = await Voxe.api.identifier(audio, this.options());
         this.auResultat(reponse);
