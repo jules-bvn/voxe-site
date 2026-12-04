@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voxe — Chante-la, Voxe l'affiche</title>
+  <meta name="description" content="Fredonne un air ou chante trois mots mal compris : Voxe écoute la mélodie et les paroles, vérifie les paroles dans l'ordre, puis affiche le titre.">
+  <meta name="theme-color" content="#F9F9F9">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/montserrat-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/voxe.css">
+</head>
+<body>
+  <a class="sr-only" href="#contenu">Aller au contenu</a>
+
+  <header class="nav">
+    <div class="conteneur nav__barre">
+      <a class="logo" href="index.html" aria-label="Voxe, accueil"><span class="logo__ecran" aria-hidden="true">V</span><span class="logo__nom">VOXE</span></a>
+      <nav aria-label="Principale">
+        <ul class="nav__liens">
+          <li><a href="#verification">Comment il vérifie</a></li>
+          <li><a href="#reglages">Réglages</a></li>
+          <li><a href="#appli">Appli iPhone</a></li>
+        </ul>
+      </nav>
+      <div class="nav__compte">
+        <a class="btn btn--secondaire" href="connexion.html">Connexion</a>
+        <a class="btn btn--principal" href="connexion.html?mode=inscription">Créer un compte</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="conteneur hero" aria-labelledby="titre-hero">
+      <div class="hero__accroche">
+        <h1 class="t-hero" id="titre-hero">Chante-la.<br>Voxe l'affiche.</h1>
+        <p class="t-large hero__chapeau">Un bout de mélodie ou trois mots mal compris suffisent. Voxe écoute les deux, vérifie les paroles dans l'ordre, puis affiche le titre.</p>
+      </div>
+
+      <div class="facade" id="poste">
+        <div class="facade__gauche">
+          <div class="ecran" data-etat="resultat" aria-live="polite"><div class="ecran__contenu"></div></div>
+          <ul class="touches" aria-label="Favoris, touches 1 à 6"></ul>
+        </div>
+        <div class="facade__commandes">
+          <button class="bouton-ecoute" type="button" data-etat="repos" aria-label="Écouter">
+            <svg class="bouton-ecoute__anneau" viewBox="0 0 184 184" aria-hidden="true"><circle cx="92" cy="92" r="90"></circle></svg>
+            <span class="bouton-ecoute__disque">
+              <svg class="i" aria-hidden="true"><use href="#i-micro"></use></svg>
+              <span class="bouton-ecoute__stop"></span>
+              <span class="t-legende bouton-ecoute__libelle">Écouter</span>
+            </span>
+          </button>
+          <p class="facade__essai" data-essai>1 écoute sans compte</p>
+          <fieldset class="segment" data-reglage="mode">
+            <legend>Mode d'écoute</legend>
+            <label><input type="radio" name="mode" value="melodie-paroles" checked><span>Mélodie + paroles</span></label>
+            <label><input type="radio" name="mode" value="melodie"><span>Mélodie seule</span></label>
+          </fieldset>
+          <fieldset class="segment segment--duree" data-reglage="duree">
+            <legend>Durée d'écoute</legend>
+            <label><input type="radio" name="duree" value="8"><span>8 s</span></label>
+            <label><input type="radio" name="duree" value="12" checked><span>12 s</span></label>
+            <label><input type="radio" name="duree" value="15"><span>15 s</span></label>
+          </fieldset>
+          <div class="recherche recherche--compacte">
+            <div class="recherche__champ">
+              <svg class="i" aria-hidden="true"><use href="#i-recherche"></use></svg>
+              <label class="sr-only" for="artiste-accueil">Artiste, si tu t'en souviens</label>
+              <input id="artiste-accueil" type="text" placeholder="Artiste ? (facultatif)" autocomplete="off" spellcheck="false">
+              <button class="recherche__effacer" type="button" aria-label="Effacer l'artiste" hidden><svg class="i i-s" aria-hidden="true"><use href="#i-fermer"></use></svg></button>
+            </div>
+            <ul class="suggestions" role="listbox" hidden></ul>
+          </div>
+        </div>
+      </div>
+      <p class="mention" data-mention>Exemple d'affichage : morceau et artiste fictifs.</p>
+    </section>
+
+    <section class="section preuve" id="verification" aria-labelledby="titre-preuve">
+      <div class="conteneur">
+        <div class="preuve__tete">
+          <h2 class="t-section" id="titre-preuve">Il compare ce que tu as chanté aux vraies paroles. Mot à mot, dans l'ordre.</h2>
+          <p>Voxe compare les sons, pas l'orthographe : « vile » et « ville » se prononcent pareil. Un morceau n'est donné comme sûr que si la suite de mots tient dans le bon ordre.</p>
+        </div>
+        <div class="alignement" role="group" aria-label="Exemple d'alignement des paroles">
+          <table>
+            <tr class="chante"><th scope="row">Ce que tu as chanté</th><td>j'ai</td><td class="son">fais</td><td>le</td><td>tour</td><td class="son">2</td><td>la</td><td class="son">vile</td></tr>
+            <tr class="lien-mot" aria-hidden="true"><th></th><td><span></span></td><td><span class="son"></span></td><td><span></span></td><td><span></span></td><td><span class="son"></span></td><td><span></span></td><td><span class="son"></span></td></tr>
+            <tr class="vrai"><th scope="row">Dans le morceau</th><td>j'ai</td><td>fait</td><td>le</td><td>tour</td><td>de</td><td>la</td><td>ville</td></tr>
+          </table>
+          <div class="alignement__legende">
+            <span><i></i>Mot identique</span>
+            <span><i class="son"></i>Même son, écrit autrement</span>
+            <b>7 mots sur 7 alignés · réponse sûre</b>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section sur-nuit" aria-labelledby="titre-fredonne">
+      <div class="conteneur fredonne">
+        <div class="ecran" aria-hidden="true">
+          <p class="fredonne__titre">Na na na, nana na…</p>
+          <div class="fredonne__melodie" data-melodie></div>
+          <p class="t-legende" style="color:var(--taupe);margin:0">Mélodie seule · 3 propositions · score faible masqué</p>
+        </div>
+        <div>
+          <h2 class="t-section" id="titre-fredonne">Pas de paroles en tête&#8239;? Fredonne.</h2>
+          <p class="t-large">En mode Mélodie seule, Voxe compare la ligne mélodique. Si l'écoute est trop faible, il relance une analyse plus fine. Si ce n'est toujours pas sûr, il n'affiche rien plutôt que n'importe quoi.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="reglages" aria-labelledby="titre-reglages">
+      <div class="conteneur reglages">
+        <div class="reglages__intro">
+          <h2 class="t-section" id="titre-reglages">Tout se règle en un geste.</h2>
+          <p>Sur le site comme dans l'appli : les mêmes réglages, au même endroit.</p>
+        </div>
+        <dl class="fiche">
+          <div><dt>Durée d'écoute</dt><dd>8, 12 ou 15 secondes, avec pause et reprise</dd></div>
+          <div><dt>Langues</dt><dd>Français, anglais, espagnol, détectées automatiquement</dd></div>
+          <div><dt>Pays</dt><dd>Principal (France, Angleterre, États-Unis, Espagne), un seul pays, ou le monde entier</dd></div>
+          <div><dt>Artiste</dt><dd>Facultatif, pour affiner quand tu t'en souviens</dd></div>
+          <div><dt>Versions</dt><dd>Live, remix, karaoké et reprises passent après l'original</dd></div>
+          <div><dt>Corrections</dt><dd>Tu corriges les paroles comprises, Voxe retient ton argot</dd></div>
+          <div><dt>Historique</dt><dd>Tes 80 dernières recherches et tes favoris, avec un compte</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="appli" id="appli" aria-labelledby="titre-appli">
+      <div class="conteneur appli__grille">
+        <div style="padding-bottom:96px">
+          <h2 class="t-section" id="titre-appli">Sur iPhone, c'est une appli.</h2>
+          <p class="t-large">Le même écran et les mêmes six touches de favoris, synchronisés avec ton compte. Sur ordinateur, c'est le site ; sur téléphone, l'appli.</p>
+        </div>
+        <div class="telephone" aria-hidden="true">
+          <div class="telephone__ecran">
+            <div class="telephone__barre"><span>9:41</span><span>●●●</span></div>
+            <p class="telephone__titre">Écouter</p>
+            <div class="facade">
+              <div class="ecran" data-etat="ecoute">
+                <div class="ecran__haut"><span class="ecran__statut t-legende"><i class="ecran__temoin"></i>Écoute en cours</span><span class="ecran__score">00:08</span></div>
+                <p class="ecran__titre">Chante près du micro</p>
+                <div class="ecran__onde" data-onde-tel></div>
+              </div>
+              <span class="bouton-ecoute"><span class="bouton-ecoute__disque"><span class="bouton-ecoute__stop" style="display:block"></span><span class="t-legende">Stop</span></span></span>
+            </div>
+            <div class="segment-ios"><span>Mélodie + paroles</span><span>Mélodie seule</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section conteneur final" aria-labelledby="titre-final">
+      <h2 class="t-hero" id="titre-final">Le titre est sur le bout de ta langue&#8239;?</h2>
+      <div class="final__actions">
+        <a class="btn btn--principal" href="#poste">Écouter sans compte <svg class="i" aria-hidden="true"><use href="#i-fleche"></use></svg></a>
+        <a class="btn btn--secondaire" href="connexion.html?mode=inscription">Créer un compte</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur pied__barre">
+      <a class="logo logo--sombre" href="index.html" aria-label="Voxe, accueil"><span class="logo__ecran" aria-hidden="true">V</span><span class="logo__nom">VOXE</span></a>
+      <ul class="pied__liens">
+        <li><a href="#">Conditions d'utilisation</a></li>
+        <li><a href="#">Confidentialité</a></li>
+        <li><a href="mailto:contact@voxe.example">Contact</a></li>
+      </ul>
+      <p class="pied__copie">© 2026 Voxe</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/voxe-core.js"></script>
+  <script src="assets/js/poste.js"></script>
+  <script src="assets/js/accueil.js"></script>
+</body>
+</html>

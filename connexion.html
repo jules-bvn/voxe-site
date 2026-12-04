@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion — Voxe</title>
+  <meta name="theme-color" content="#A69585">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/montserrat-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/voxe.css">
+</head>
+<body>
+  <main class="connexion">
+    <aside class="connexion__poste" aria-label="Aperçu de ton poste Voxe">
+      <a class="logo" href="index.html" aria-label="Voxe, accueil"><span class="logo__ecran" aria-hidden="true">V</span><span class="logo__nom">VOXE</span></a>
+      <div style="display:grid;gap:16px">
+        <div class="ecran" data-etat="resultat">
+          <div class="ecran__contenu">
+            <div class="ecran__haut"><span class="ecran__statut t-legende"><i class="ecran__temoin"></i><span data-statut>De retour</span></span><span class="ecran__score"></span></div>
+            <p class="ecran__titre" data-titre>Ton historique t'attend</p>
+            <p class="ecran__artiste" data-sous>80 recherches gardées · 6 favoris</p>
+            <div class="ecran__sep"></div>
+            <p class="ecran__paroles"><span class="t-legende">Paroles</span><q>sous la pluie, ville éteinte…</q></p>
+            <p class="ecran__infos t-legende">Même compte sur le site et l'appli iPhone</p>
+          </div>
+        </div>
+        <ul class="touches" aria-hidden="true">
+          <li><span class="touche" data-pleine="true"><span class="touche__haut"><span class="touche__num">1</span><i class="touche__led"></i></span><span class="touche__titre">Sous la pluie</span></span></li>
+          <li><span class="touche" data-pleine="true"><span class="touche__haut"><span class="touche__num">2</span><i class="touche__led"></i></span><span class="touche__titre">Ville éteinte</span></span></li>
+          <li><span class="touche" data-pleine="true"><span class="touche__haut"><span class="touche__num">3</span><i class="touche__led"></i></span><span class="touche__titre">Le tour</span></span></li>
+          <li><span class="touche" data-pleine="true"><span class="touche__haut"><span class="touche__num">4</span><i class="touche__led"></i></span><span class="touche__titre">Nuit rouge</span></span></li>
+          <li><span class="touche" data-pleine="false"><span class="touche__haut"><span class="touche__num">5</span><i class="touche__led"></i></span><span class="touche__titre">Libre</span></span></li>
+          <li><span class="touche" data-pleine="false"><span class="touche__haut"><span class="touche__num">6</span><i class="touche__led"></i></span><span class="touche__titre">Libre</span></span></li>
+        </ul>
+      </div>
+      <p class="mention">Exemple d'affichage : titres fictifs.</p>
+    </aside>
+
+    <section class="connexion__form">
+      <form class="formulaire" novalidate>
+        <h1 class="t-section" data-form-titre>Connexion</h1>
+        <p class="formulaire__bascule"><span data-bascule-texte>Pas encore de compte&#8239;?</span> <button type="button" data-bascule>Créer un compte</button></p>
+
+        <div style="display:grid;gap:10px">
+          <button class="btn btn--secondaire btn--bloc" type="button" data-fournisseur="Apple">Continuer avec Apple</button>
+          <button class="btn btn--secondaire btn--bloc" type="button" data-fournisseur="Google">Continuer avec Google</button>
+        </div>
+
+        <div class="separateur">ou avec ton email</div>
+
+        <div class="champ" data-champ-prenom hidden>
+          <label for="prenom">Prénom</label>
+          <input id="prenom" name="prenom" type="text" autocomplete="given-name" placeholder="Rayan">
+          <p class="champ__erreur" id="err-prenom"></p>
+        </div>
+        <div class="champ">
+          <label for="email">Adresse email</label>
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nom@exemple.fr" aria-describedby="err-email" required>
+          <p class="champ__erreur" id="err-email"></p>
+        </div>
+        <div class="champ">
+          <label for="mdp">Mot de passe</label>
+          <input id="mdp" name="mdp" type="password" autocomplete="current-password" placeholder="8 caractères minimum" aria-describedby="err-mdp" required minlength="8">
+          <p class="champ__erreur" id="err-mdp"></p>
+        </div>
+        <a class="lien formulaire__oubli" href="#" data-oubli>Mot de passe oublié&#8239;?</a>
+
+        <button class="btn btn--principal btn--bloc" type="submit" data-soumettre>Se connecter</button>
+        <p class="formulaire__message" role="status" hidden></p>
+
+        <a class="essai" href="index.html#poste">
+          <svg class="i" aria-hidden="true"><use href="#i-micro"></use></svg>
+          <span><strong>Juste une écoute, sans compte</strong><small>Le résultat s'affiche, mais rien n'est gardé.</small></span>
+          <svg class="i" aria-hidden="true"><use href="#i-droite"></use></svg>
+        </a>
+      </form>
+    </section>
+  </main>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/voxe-core.js"></script>
+  <script src="assets/js/connexion.js"></script>
+</body>
+</html>

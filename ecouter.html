@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Écouter — Voxe</title>
+  <meta name="theme-color" content="#F9F9F9">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/montserrat-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/voxe.css">
+</head>
+<body>
+  <header class="barre-appli">
+    <div class="conteneur barre-appli__barre">
+      <a class="logo" href="index.html" aria-label="Voxe, accueil"><span class="logo__ecran" aria-hidden="true">V</span><span class="logo__nom">VOXE</span></a>
+      <nav class="onglets" role="tablist" aria-label="Sections">
+        <button class="onglet" role="tab" id="tab-ecouter" aria-controls="panneau-ecouter" aria-selected="true"><svg class="i" aria-hidden="true"><use href="#i-micro"></use></svg>Écouter</button>
+        <button class="onglet" role="tab" id="tab-historique" aria-controls="panneau-historique" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-historique"></use></svg>Historique</button>
+        <button class="onglet" role="tab" id="tab-favoris" aria-controls="panneau-favoris" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-etoile"></use></svg>Favoris</button>
+      </nav>
+      <div data-compte></div>
+    </div>
+  </header>
+
+  <main class="conteneur">
+    <!-- ÉCOUTER -->
+    <section class="panneau poste" id="panneau-ecouter" role="tabpanel" aria-labelledby="tab-ecouter">
+      <h1 class="sr-only">Écouter</h1>
+      <div class="poste__principal">
+        <div class="recherche" data-recherche-artiste>
+          <div class="recherche__champ">
+            <svg class="i" aria-hidden="true"><use href="#i-recherche"></use></svg>
+            <label class="sr-only" for="artiste">Artiste, si tu t'en souviens</label>
+            <input id="artiste" type="text" placeholder="Tu te souviens de l'artiste ? Tape son nom" autocomplete="off" spellcheck="false">
+            <span class="recherche__tag t-legende">Facultatif</span>
+            <button class="recherche__effacer" type="button" aria-label="Effacer l'artiste" hidden><svg class="i i-s" aria-hidden="true"><use href="#i-fermer"></use></svg></button>
+          </div>
+          <ul class="suggestions" role="listbox" hidden></ul>
+        </div>
+
+        <div class="facade" id="poste">
+          <div class="facade__gauche">
+            <div class="ecran" data-etat="message" aria-live="polite"><div class="ecran__contenu"></div></div>
+            <ul class="touches" aria-label="Favoris, touches 1 à 6"></ul>
+          </div>
+          <div class="facade__commandes">
+            <button class="bouton-ecoute" type="button" data-etat="repos" aria-label="Écouter">
+              <svg class="bouton-ecoute__anneau" viewBox="0 0 184 184" aria-hidden="true"><circle cx="92" cy="92" r="90"></circle></svg>
+              <span class="bouton-ecoute__disque">
+                <svg class="i" aria-hidden="true"><use href="#i-micro"></use></svg>
+                <span class="bouton-ecoute__stop"></span>
+                <span class="t-legende bouton-ecoute__libelle">Écouter</span>
+              </span>
+            </button>
+            <fieldset class="segment" data-reglage="mode">
+              <legend>Mode d'écoute</legend>
+              <label><input type="radio" name="mode" value="melodie-paroles" checked><span>Mélodie + paroles</span></label>
+              <label><input type="radio" name="mode" value="melodie"><span>Mélodie seule</span></label>
+            </fieldset>
+            <fieldset class="segment segment--duree" data-reglage="duree">
+              <legend>Durée d'écoute</legend>
+              <label><input type="radio" name="duree" value="8"><span>8 s</span></label>
+              <label><input type="radio" name="duree" value="12" checked><span>12 s</span></label>
+              <label><input type="radio" name="duree" value="15"><span>15 s</span></label>
+            </fieldset>
+          </div>
+        </div>
+
+        <form class="editeur" data-editeur>
+          <label for="paroles">Paroles comprises</label>
+          <div class="editeur__ligne">
+            <input id="paroles" type="text" placeholder="Chante, ou tape les paroles dont tu te souviens" autocomplete="off" spellcheck="false">
+            <button class="btn btn--principal" type="submit">Relancer</button>
+          </div>
+          <p data-editeur-aide>Mal compris&#8239;? Corrige le texte : Voxe retiendra la correction.</p>
+        </form>
+
+        <section class="recents" aria-labelledby="titre-recents">
+          <div class="recents__tete"><h2 class="t-bloc" id="titre-recents">Dernières recherches</h2><button class="lien" type="button" data-voir-historique style="border:0;background:none;font-size:13px;padding:0">Tout l'historique</button></div>
+          <table><tbody data-recents></tbody></table>
+        </section>
+      </div>
+
+      <aside class="resultats" aria-labelledby="titre-resultats">
+        <div class="resultats__tete"><h2 class="t-bloc" id="titre-resultats">Autres résultats</h2><span class="t-petit">triés par certitude</span></div>
+        <div class="resultats__filtres">
+          <label class="filtre">
+            <svg class="i i-s" aria-hidden="true"><use href="#i-globe"></use></svg>
+            <span class="sr-only">Pays de la musique</span>
+            <select data-pays>
+              <option value="principal">Principal (FR, UK, US, ES)</option>
+              <option value="france">France</option>
+              <option value="angleterre">Angleterre</option>
+              <option value="etats-unis">États-Unis</option>
+              <option value="espagne">Espagne</option>
+              <option value="monde">Tous les pays</option>
+            </select>
+            <svg class="i i-s i-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          </label>
+        </div>
+        <ol class="liste" data-resultats></ol>
+        <p class="liste__note">Les versions live, remix ou karaoké passent après l'original.</p>
+      </aside>
+    </section>
+
+    <!-- HISTORIQUE -->
+    <section class="panneau archive" id="panneau-historique" role="tabpanel" aria-labelledby="tab-historique" hidden>
+      <h1 class="t-section">Historique</h1>
+      <div class="archive__outils">
+        <div class="recherche recherche--compacte"><div class="recherche__champ"><svg class="i" aria-hidden="true"><use href="#i-recherche"></use></svg><label class="sr-only" for="filtre-historique">Filtrer par titre ou artiste</label><input id="filtre-historique" type="search" placeholder="Filtrer par titre ou artiste" autocomplete="off"></div></div>
+        <button class="btn btn--secondaire" type="button" data-nettoyer>Nettoyer les non-favoris</button>
+      </div>
+      <ol class="liste" data-liste-historique></ol>
+    </section>
+
+    <!-- FAVORIS -->
+    <section class="panneau archive" id="panneau-favoris" role="tabpanel" aria-labelledby="tab-favoris" hidden>
+      <h1 class="t-section">Favoris</h1>
+      <p class="t-large" style="max-width:640px">Les six premiers vont sur les touches 1 à 6 du poste : garde une touche appuyée pour y ranger le morceau affiché.</p>
+      <ol class="liste" data-liste-favoris></ol>
+    </section>
+  </main>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/voxe-core.js"></script>
+  <script src="assets/js/poste.js"></script>
+  <script src="assets/js/ecouter.js"></script>
+</body>
+</html>
