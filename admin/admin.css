@@ -1,0 +1,69 @@
+/* Voxe — panel admin (reprend les jetons de voxe.css) */
+.admin { background: var(--perle); }
+
+.admin-login { min-height: 100vh; display: grid; place-items: center; padding: 32px 20px; background: var(--taupe); }
+.admin-login .formulaire { background: var(--perle); padding: 40px; border-radius: var(--r-m); }
+
+.admin-panel { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+.admin-nav { background: var(--nuit); color: var(--perle); padding: 28px 16px; display: flex; flex-direction: column; gap: 28px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.admin-nav .logo { color: var(--perle); padding: 0 8px; }
+.admin-nav .logo__ecran { background: var(--perle); color: var(--nuit); }
+.admin-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.admin-nav button.section { width: 100%; text-align: left; border: 0; background: none; color: var(--perle); opacity: .72; padding: 10px 12px; border-radius: var(--r-s); font-size: 13px; }
+.admin-nav button.section:hover { opacity: 1; background: var(--eteint); }
+.admin-nav button.section[aria-current="true"] { opacity: 1; background: var(--taupe); color: var(--nuit); font-weight: 500; }
+.admin-deco { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: var(--perle); opacity: .72; font-size: 13px; padding: 10px 12px; }
+.admin-deco:hover { opacity: 1; }
+
+.admin-main { min-width: 0; }
+.admin-barre { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 18px 40px; background: var(--perle); border-bottom: 1px solid var(--ligne); flex-wrap: wrap; }
+.admin-etat { margin: 2px 0 0; font-size: 13px; color: var(--encre); }
+.admin-etat.modifie { color: var(--taupe-texte); }
+.admin-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.admin-bascule { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; cursor: pointer; }
+.admin-bascule input { width: 18px; height: 18px; accent-color: var(--nuit); }
+
+.admin-contenu { padding: 32px 40px 80px; max-width: 980px; display: grid; gap: 28px; }
+.admin-intro { margin: 0; color: var(--encre); max-width: 680px; }
+.groupe { background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--r-m); padding: 24px; display: grid; gap: 18px; }
+.groupe h2 { margin: 0; }
+.ch { display: grid; gap: 6px; }
+.ch > span { font-size: 13px; font-weight: 500; }
+.ch small { color: var(--encre); font-size: 12px; }
+.ch input[type="text"], .ch input[type="number"], .ch input[type="email"], .ch input[type="password"], .ch textarea, .ch select {
+  width: 100%; border: 1px solid var(--ligne); border-radius: var(--r-s); background: var(--perle); padding: 10px 12px; font-size: 14px; outline: 0; caret-color: var(--taupe);
+}
+.ch input, .ch textarea, .ch select { font-family: inherit; color: var(--nuit); }
+.ch textarea { min-height: 84px; resize: vertical; line-height: 1.55; }
+.ch textarea.grand { min-height: 320px; font-size: 13px; }
+.ch input:focus, .ch textarea:focus, .ch select:focus { border-color: var(--nuit); box-shadow: 0 0 0 1px var(--nuit); background: var(--blanc); }
+.ch--case { display: flex; align-items: center; gap: 10px; }
+.ch--case input { width: 18px; height: 18px; accent-color: var(--nuit); }
+.ch--couleur { grid-template-columns: 44px 1fr 120px; align-items: center; column-gap: 12px; }
+.ch--couleur input[type="color"] { width: 44px; height: 36px; padding: 2px; border: 1px solid var(--ligne); border-radius: var(--r-s); background: var(--blanc); }
+
+.liste-admin { display: grid; gap: 12px; }
+.item { border: 1px solid var(--ligne); border-radius: var(--r-m); padding: 16px; display: grid; gap: 12px; background: var(--perle); }
+.item__tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.item__tete strong { font-weight: 500; font-size: 13px; color: var(--taupe-texte); letter-spacing: .1em; text-transform: uppercase; }
+.item__outils { display: flex; gap: 6px; }
+.item__outils button { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--ligne); border-radius: var(--r-s); background: var(--blanc); color: var(--nuit); font-size: 14px; }
+.item__outils button:hover { border-color: var(--nuit); }
+.item__outils button:disabled { opacity: .35; cursor: default; }
+.item__champs { align-items: start; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.ajouter { justify-self: start; }
+
+.publier-grille { display: grid; gap: 12px; }
+.etape { display: flex; gap: 14px; align-items: flex-start; }
+.etape b { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--nuit); color: var(--perle); display: grid; place-items: center; font-size: 12px; font-weight: 500; }
+.etape p { margin: 2px 0 0; }
+.alerte { padding: 14px 16px; border-radius: var(--r-s); background: var(--taupe-doux); font-size: 13px; color: var(--nuit); margin: 0; }
+.alerte--forte { background: #F6E7E4; color: #7A2A20; }
+.boutons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .admin-panel { grid-template-columns: 1fr; }
+  .admin-nav { position: static; height: auto; }
+  .admin-nav ul { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .admin-barre, .admin-contenu { padding-left: 20px; padding-right: 20px; }
+}
