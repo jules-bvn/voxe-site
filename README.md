@@ -4,9 +4,9 @@ Site statique HTML/CSS/JS, sans framework ni étape de build. Il comporte trois 
 
 | Page | Rôle |
 |---|---|
-| `index.html` | Accueil. Le poste (écran, bouton Écouter, réglages, touches 1–6, artiste) fonctionne vraiment : on a droit à 1 écoute sans compte. |
+| `index.html` | Accueil. Le poste (écran, bouton Chanter, réglages, touches 1–6, artiste) fonctionne vraiment : on a droit à 1 écoute sans compte. |
 | `connexion.html` | Connexion par email, Apple ou Google ; `?mode=inscription` affiche la création de compte. |
-| `ecouter.html` | Appli web connectée : onglets Écouter, Historique et Favoris. |
+| `ecouter.html` | Appli web connectée : onglets Chanter, Historique et Favoris. |
 
 ## Lancer en local
 

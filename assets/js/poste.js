@@ -1,4 +1,4 @@
-/* Voxe — le « poste » : écran, bouton Écouter, réglages, touches 1–6, artiste. Partagé par l'accueil et l'écran d'écoute. */
+/* Voxe — le « poste » : écran, bouton Chanter, réglages, touches 1–6, artiste. Partagé par l'accueil et l'écran d'écoute. */
 (function () {
   "use strict";
   const { $, $$ } = Voxe;

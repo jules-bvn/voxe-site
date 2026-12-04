@@ -74,7 +74,7 @@ window.VOXE_CONTENU = {
   },
   "final": {
     "titre": "Le titre est sur le bout de ta langue ?",
-    "boutonPrincipal": "Écouter sans compte",
+    "boutonPrincipal": "Chanter sans compte",
     "boutonSecondaire": "Créer un compte"
   },
   "pied": {

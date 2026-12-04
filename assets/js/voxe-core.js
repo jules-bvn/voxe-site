@@ -239,7 +239,7 @@
     analyse() { this.message("Analyse", "On cherche…", "Mélodie et paroles comparées en parallèle"); this.el.dataset.etat = "ecoute"; }
   };
 
-  /* ---------------- Bouton Écouter + micro ---------------- */
+  /* ---------------- Bouton Chanter + micro ---------------- */
   Voxe.Ecouteur = class {
     constructor({ bouton, ecran, options, auResultat, avantDepart }) {
       this.bouton = bouton; this.ecran = ecran; this.options = options; this.auResultat = auResultat; this.avantDepart = avantDepart;
@@ -268,7 +268,7 @@
         this.flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
       } catch (e) {
         this._etat("repos");
-        this.ecran.message("Micro indisponible", "Autorise le micro pour écouter", "Clique sur le cadenas à gauche de l'adresse, puis « Micro : autoriser ».");
+        this.ecran.message("Micro indisponible", "Autorise le micro pour chanter", "Clique sur le cadenas à gauche de l'adresse, puis « Micro : autoriser ».");
         return;
       }
       const AC = window.AudioContext || window.webkitAudioContext;

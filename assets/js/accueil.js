@@ -22,7 +22,7 @@
   poste.exemple();
   const essaiTxt = (Voxe.contenu.hero || {}).essai; if (essaiTxt) $("[data-essai]").textContent = essaiTxt;
   if (connecte) $("[data-essai]").textContent = "Connecté : tes écoutes sont gardées";
-  else if (Voxe.store.essaiUtilise()) $("[data-essai]").innerHTML = '<a class="lien" href="connexion.html">Connecte-toi</a> pour écouter';
+  else if (Voxe.store.essaiUtilise()) $("[data-essai]").innerHTML = '<a class="lien" href="connexion.html">Connecte-toi</a> pour chanter';
 
   // Petites illustrations (statiques, décoratives)
   const hauteurs = [8, 14, 22, 30, 22, 14, 18, 26, 34, 40, 30, 20, 12, 18, 28, 36, 28, 18, 10, 16, 24, 16, 10, 6];
