@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Admin — Voxe</title>
-  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/voxe.css">
-  <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/voxe.css">
+  <link rel="stylesheet" href="admin.css">
 </head>
 <body class="admin">
   <!-- CONNEXION -->
   <main class="admin-login" data-vue="login">
     <form class="formulaire" data-login novalidate>
-      <a class="logo" href="/"><span class="logo__ecran" aria-hidden="true">V</span><span class="logo__nom">VOXE</span></a>
+      <a class="logo" href="../index.html"><span class="logo__ecran" aria-hidden="true">V</span><span class="logo__nom">VOXE</span></a>
       <h1 class="t-section">Panel admin</h1>
       <div class="champ">
         <label for="a-email">Adresse email</label>
@@ -25,14 +25,14 @@
         <p class="champ__erreur" data-login-erreur role="alert"></p>
       </div>
       <button class="btn btn--principal btn--bloc" type="submit">Se connecter</button>
-      <p class="t-petit">Accès réservé. <a class="lien" href="/">Retour au site</a></p>
+      <p class="t-petit">Accès réservé. <a class="lien" href="../index.html">Retour au site</a></p>
     </form>
   </main>
 
   <!-- PANEL -->
   <div class="admin-panel" data-vue="panel" hidden>
     <aside class="admin-nav">
-      <a class="logo" href="/" target="_blank" rel="noopener"><span class="logo__ecran" aria-hidden="true">V</span><span class="logo__nom">VOXE</span></a>
+      <a class="logo" href="../index.html" target="_blank" rel="noopener"><span class="logo__ecran" aria-hidden="true">V</span><span class="logo__nom">VOXE</span></a>
       <nav aria-label="Sections du panel"><ul data-sections></ul></nav>
       <button class="admin-deco" type="button" data-deconnexion><svg class="i i-s" aria-hidden="true"><use href="#i-sortie"></use></svg>Se déconnecter</button>
     </aside>
@@ -45,7 +45,7 @@
         </div>
         <div class="admin-actions">
           <label class="admin-bascule"><input type="checkbox" data-apercu><span>Aperçu sur le site</span></label>
-          <a class="btn btn--secondaire" href="/" target="_blank" rel="noopener">Voir le site</a>
+          <a class="btn btn--secondaire" href="../index.html" target="_blank" rel="noopener">Voir le site</a>
           <button class="btn btn--principal" type="button" data-publier>Télécharger contenu.js</button>
         </div>
       </header>
@@ -53,9 +53,9 @@
     </div>
   </div>
 
-  <script src="/assets/js/contenu.js"></script>
-  <script src="/assets/js/admin-acces.js"></script>
-  <script src="/assets/js/voxe-core.js"></script>
-  <script src="/admin/admin.js"></script>
+  <script src="../assets/js/contenu.js"></script>
+  <script src="../assets/js/admin-acces.js"></script>
+  <script src="../assets/js/voxe-core.js"></script>
+  <script src="admin.js"></script>
 </body>
 </html>
