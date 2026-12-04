@@ -3,7 +3,7 @@
   "use strict";
   const { $, $$ } = Voxe;
 
-  const EXEMPLE = { certain: true, titre: "Sous la pluie", artiste: "Lino Vega", score: 97, source: "Mélodie + paroles", offset_ms: 72000, paroles: "j'ai fait le tour de la ville" };
+  const exemple = () => { const e = (Voxe.contenu && Voxe.contenu.exemple) || {}; return { certain: true, titre: e.titre || "", artiste: e.artiste || "", score: e.score, source: e.source || "", offset_ms: Voxe.passageEnMs(e.passage), paroles: e.paroles || "" }; };
 
   /**
    * @param {HTMLElement} racine  élément .facade
@@ -19,7 +19,11 @@
     // Réglages (mémorisés)
     const reglages = Voxe.store.reglages();
     $$('input[name="mode"]', racine).forEach((r) => { r.checked = r.value === reglages.mode; r.addEventListener("change", () => Voxe.store.enregistrerReglages({ mode: r.value })); });
-    $$('input[name="duree"]', racine).forEach((r) => { r.checked = Number(r.value) === Number(reglages.duree); r.addEventListener("change", () => Voxe.store.enregistrerReglages({ duree: Number(r.value) })); });
+    $$('input[name="duree"]', racine).forEach((r) => { r.checked = Number(r.value) === Number(reglages.duree); r.addEventListener("change", () => {
+      Voxe.store.enregistrerReglages({ duree: Number(r.value) });
+      const b = $("[data-extrait-ecran]", racine);
+      if (b && b.dataset.lecture !== "true" && b.dataset.lecture !== "charge") { b.dataset.duree = r.value; Voxe.Lecteur.etiquette(b, `${r.value} s`); }
+    }); });
 
     const recherche = o.rechercheArtiste ? new Voxe.RechercheArtiste(o.rechercheArtiste, { surChange: o.surArtiste }) : null;
 
@@ -30,7 +34,16 @@
       artiste: recherche ? recherche.valeur : "",
     });
 
-    const afficher = (p, statut) => { courante = p; ecran.resultat(p, statut || (p.certain ? "Identifié · paroles vérifiées" : (p.source || "Résultat"))); };
+    const afficher = (p, statut) => {
+      courante = p;
+      ecran.resultat(p, statut || (p.certain ? "Identifié · paroles vérifiées" : (p.source || "Résultat")), { extrait: options().duree });
+      Voxe.trouverExtrait(p); // préchargé : la lecture démarre tout de suite au clic
+    };
+    // Extrait du titre affiché sur l'écran
+    $(".ecran", racine).addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-extrait-ecran]");
+      if (b && courante) Voxe.Lecteur.basculer(b, courante, Number(b.dataset.duree));
+    });
 
     const touches = new Voxe.Touches($(".touches", racine), {
       surChoix: (p) => afficher(p, "Favori"),
@@ -48,6 +61,6 @@
       },
     });
 
-    return { ecran, ecouteur, touches, recherche, options, afficher, courante: () => courante, exemple: () => afficher(EXEMPLE) };
+    return { ecran, ecouteur, touches, recherche, options, afficher, courante: () => courante, exemple: () => afficher(exemple()) };
   };
 })();

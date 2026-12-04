@@ -8,16 +8,26 @@
 @font-face { font-family: "Montserrat"; font-style: italic; font-weight: 300; font-display: swap; src: url("../fonts/montserrat-latin-300-italic.woff2") format("woff2"); }
 
 :root {
-  /* Palette 03 */
-  --perle: #F9F9F9;
+  /* Palette 03 — couleurs de marque (modifiables dans l'admin) */
+  --perle-marque: #F9F9F9;
+  --nuit-marque: #0A1F44;
+  --blanc-marque: #FFFFFF;
+  --taupe-doux-marque: #EEE9E4;
+  --ligne-marque: #E3DED8;
+  --taupe-texte-marque: #76675A;
+  --encre-marque: #56617A;
+
+  /* Rôles qui changent avec le thème (clair par défaut) */
+  --perle: var(--perle-marque);
+  --nuit: var(--nuit-marque);
+  --blanc: var(--blanc-marque);
+  --taupe-doux: var(--taupe-doux-marque);
+  --ligne: var(--ligne-marque);
+  --taupe-texte: var(--taupe-texte-marque);
+  --encre: var(--encre-marque);
+
+  /* Fixes */
   --taupe: #A69585;
-  --nuit: #0A1F44;
-  /* Dérivés */
-  --blanc: #FFFFFF;
-  --taupe-doux: #EEE9E4;
-  --ligne: #E3DED8;
-  --taupe-texte: #76675A;
-  --encre: #56617A;
   --nuit-profonde: #06142F;
   --verre: #081A3A;
   --eteint: #1A2F5A;
@@ -30,6 +40,37 @@
   --page-pad: clamp(20px, 5.5vw, 80px);
   --max: 1280px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+/* Mode sombre : la page passe en nuit, le texte en perle.
+ * Le poste (façade taupe + écran), les bandes nuit, le pied et la maquette iPhone gardent leurs couleurs. */
+:root[data-theme="sombre"] {
+  --perle: #0C1830;
+  --nuit: #ECE7E1;
+  --blanc: #12223D;
+  --taupe-doux: #182A47;
+  --ligne: #263856;
+  --taupe-texte: #C7B8A9;
+  --encre: #A8B2C5;
+  color-scheme: dark;
+}
+:root[data-theme="sombre"] :is(.facade, .ecran, .connexion__poste, .sur-nuit, .pied, .telephone) {
+  --perle: var(--perle-marque);
+  --nuit: var(--nuit-marque);
+  --blanc: var(--blanc-marque);
+  --taupe-doux: var(--taupe-doux-marque);
+  --ligne: var(--ligne-marque);
+  --taupe-texte: var(--taupe-texte-marque);
+  --encre: var(--encre-marque);
+  color-scheme: light;
+}
+:root[data-theme="sombre"] :is(.facade, .connexion__poste, .telephone) { color: var(--nuit); }
+:root[data-theme="sombre"] .sur-nuit { box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -1px 0 rgba(255,255,255,.06); }
+:root[data-theme="sombre"] :is(.logo__ecran, .compte__avatar) { color: var(--perle); }
+:root[data-theme="sombre"] .connexion__poste .logo__ecran { color: var(--taupe); }
+@media (prefers-reduced-motion: no-preference) {
+  body, .nav, .barre-appli, .recherche__champ, .champ input, .icone-btn, .filtre, .editeur { transition: background-color .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease); }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -113,7 +154,20 @@ button { cursor: pointer; }
 .nav__liens { display: flex; gap: 36px; list-style: none; margin: 0; padding: 0; font-size: 13px; }
 .nav__liens a { text-decoration: none; }
 .nav__liens a:hover { text-decoration: underline; }
-.nav__compte { display: flex; gap: 12px; }
+.nav__compte { display: flex; align-items: center; gap: 12px; }
+
+/* Bascule clair / sombre */
+.theme-bascule {
+  width: 40px; height: 40px; display: grid; place-items: center; flex: none;
+  border: 1px solid var(--ligne); border-radius: var(--r-s); background: transparent; color: var(--nuit);
+  transition: border-color .2s, background-color .2s;
+}
+.theme-bascule:hover { border-color: var(--nuit); }
+.theme-bascule .i { width: 18px; height: 18px; }
+.barre-appli__barre .theme-bascule { margin-left: auto; }
+.barre-appli__barre .theme-bascule + [data-compte] { margin-left: -32px; }
+.connexion__form { position: relative; }
+.connexion__theme { position: absolute; top: 24px; right: var(--page-pad); }
 
 /* ---------- Façade (le poste) ---------- */
 .facade {
@@ -144,6 +198,15 @@ button { cursor: pointer; }
 .ecran__paroles span { color: var(--taupe); flex: none; }
 .ecran__paroles q { font-style: italic; font-weight: 300; font-size: 17px; quotes: "« " " »"; }
 .ecran__infos { opacity: .6; margin: 0; }
+.ecran__pied { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 32px; }
+.ecran__extrait {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 10px; flex: none;
+  border: 1px solid var(--eteint); border-radius: var(--r-s); background: transparent; color: var(--perle);
+  font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; transition: border-color .2s, background-color .2s, color .2s;
+}
+.ecran__extrait:hover { border-color: var(--taupe); }
+.ecran__extrait[data-lecture="true"] { background: var(--taupe); border-color: var(--taupe); color: var(--nuit); }
+.ecran__extrait[data-lecture="charge"], .extrait[data-lecture="charge"] { opacity: .7; cursor: progress; }
 .ecran__onde { display: flex; align-items: center; gap: 4px; height: 28px; overflow: hidden; }
 .ecran__onde i { display: block; width: 2px; border-radius: 1px; background: var(--eteint); height: 4px; transition: height .08s linear, background-color .2s; flex: none; }
 .ecran__onde i.on { background: var(--taupe); }
@@ -392,6 +455,9 @@ button { cursor: pointer; }
 .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; background: var(--nuit); color: var(--perle); padding: 12px 18px; border-radius: var(--r-s); font-size: 13px; transition: opacity .3s var(--ease), transform .3s var(--ease); pointer-events: none; z-index: 50; }
 .toast.visible { opacity: 1; transform: translate(-50%, 0); }
 
+.bandeau-apercu { background: var(--nuit); color: var(--perle); font-size: 13px; text-align: center; padding: 10px 16px; }
+.bandeau-apercu a { color: var(--taupe); }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
   .facade { grid-template-columns: 1fr; justify-items: stretch; }
@@ -432,4 +498,13 @@ button { cursor: pointer; }
   .editeur__ligne { flex-wrap: wrap; }
   .editeur__ligne .btn { width: 100%; }
   .recents td:first-child { width: 110px; }
+  .nav__compte { gap: 8px; }
+  .nav__compte .btn { padding: 0 14px; }
+  .nav__barre { gap: 12px; }
 }
+
+/* Mode sombre : retouches ponctuelles */
+:root[data-theme="sombre"] .essai:hover { background: #1C2E4D; }
+:root[data-theme="sombre"] .champ input[aria-invalid="true"] { border-color: #E58A8A; box-shadow: 0 0 0 1px #E58A8A; }
+:root[data-theme="sombre"] .champ__erreur { color: #E58A8A; }
+:root[data-theme="sombre"] .suggestions { box-shadow: 0 10px 24px -6px rgba(0, 0, 0, .45); }

@@ -56,6 +56,17 @@ Renvoie un tableau de noms : suggestions Deezer à faire passer par le serveur, 
 
 Le site envoie les cookies (`credentials: "include"`). Pense à autoriser l'origine du site dans le CORS du serveur.
 
+## Panel admin (`/admin`)
+
+Ouvre `http://localhost:8000/admin/` (ou `https://ton-site/admin/`) et connecte-toi avec l'email et le mot de passe admin.
+
+- **Ce qu'on peut modifier** : tous les textes des pages, les liens du menu et du pied de page, la démonstration mot à mot, les lignes « Réglages » (ajouter, supprimer, réordonner), le morceau d'exemple, les résultats de démonstration, la liste d'artistes proposés, les couleurs, et l'email et le mot de passe admin.
+- **Brouillon** : chaque modification est gardée automatiquement dans le navigateur. La case « Aperçu sur le site » affiche le brouillon sur le site, dans ce navigateur uniquement.
+- **Publier** : clique sur « Télécharger contenu.js », remplace `assets/js/contenu.js` par ce fichier, puis fais un commit et un push. Vercel redéploie tout seul.
+- **Changer le mot de passe** : section Accès admin, puis « Générer admin-acces.js » ; remplace `assets/js/admin-acces.js` par le fichier généré et fais un commit.
+
+⚠️ Sans serveur, cette connexion est un verrou de confort, pas une vraie sécurité : le code est lisible dans le navigateur, et le panel ne peut rien publier en ligne sans commit. Avant d'ouvrir le site au public, il faut une authentification et un enregistrement côté serveur (Vercel Functions + base de données, ou Supabase).
+
 ## Comptes
 
 `assets/js/connexion.js` valide le formulaire et ouvre une **session locale de démonstration** (localStorage). Pour la production :
@@ -70,3 +81,11 @@ Le site envoie les cookies (`credentials: "include"`). Pense à autoriser l'orig
 - Accessibilité : navigation au clavier (onglets aux flèches, autocomplétion aux flèches + Entrée), focus visibles, `prefers-reduced-motion` respecté.
 - Police Montserrat auto-hébergée (`assets/fonts`, licence OFL) : aucun appel à Google Fonts.
 - Les morceaux de démonstration (« Sous la pluie », « Lino Vega »…) sont fictifs.
+
+## Thème clair / sombre
+
+Bouton soleil/lune en haut de chaque page. Sans choix, le site suit le réglage du système ; le choix est gardé dans le navigateur (`voxe.theme`). Le poste (façade taupe + écran), les bandes nuit, le pied et la maquette iPhone gardent leurs couleurs dans les deux thèmes. Le panel admin reste en clair.
+
+## Extraits audio
+
+Chaque résultat (y compris celui affiché sur l'écran) a un bouton ▶. Si le moteur renvoie `preview_url`, c'est lui qui est joué ; sinon le site cherche l'extrait de 30 s d'Apple Music via l'API iTunes Search (gratuite, sans clé) à partir du titre et de l'artiste, et le coupe à 8/12/15 s selon le réglage.

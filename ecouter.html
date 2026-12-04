@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#F9F9F9">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/montserrat-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{var t=localStorage.getItem("voxe.theme");if(t!=="clair"&&t!=="sombre")t=matchMedia("(prefers-color-scheme: dark)").matches?"sombre":"clair";document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="stylesheet" href="assets/css/voxe.css">
 </head>
 <body>
@@ -18,6 +19,7 @@
         <button class="onglet" role="tab" id="tab-historique" aria-controls="panneau-historique" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-historique"></use></svg>Historique</button>
         <button class="onglet" role="tab" id="tab-favoris" aria-controls="panneau-favoris" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-etoile"></use></svg>Favoris</button>
       </nav>
+      <button class="theme-bascule" type="button" data-theme-bascule aria-label="Changer de thème"></button>
       <div data-compte></div>
     </div>
   </header>
@@ -31,7 +33,7 @@
           <div class="recherche__champ">
             <svg class="i" aria-hidden="true"><use href="#i-recherche"></use></svg>
             <label class="sr-only" for="artiste">Artiste, si tu t'en souviens</label>
-            <input id="artiste" type="text" placeholder="Tu te souviens de l'artiste ? Tape son nom" autocomplete="off" spellcheck="false">
+            <input id="artiste" type="text" data-c-ph="ecoute.placeholderArtiste" placeholder="Tu te souviens de l'artiste ? Tape son nom" autocomplete="off" spellcheck="false">
             <span class="recherche__tag t-legende">Facultatif</span>
             <button class="recherche__effacer" type="button" aria-label="Effacer l'artiste" hidden><svg class="i i-s" aria-hidden="true"><use href="#i-fermer"></use></svg></button>
           </div>
@@ -69,10 +71,10 @@
         <form class="editeur" data-editeur>
           <label for="paroles">Paroles comprises</label>
           <div class="editeur__ligne">
-            <input id="paroles" type="text" placeholder="Chante, ou tape les paroles dont tu te souviens" autocomplete="off" spellcheck="false">
+            <input id="paroles" type="text" data-c-ph="ecoute.placeholderParoles" placeholder="Chante, ou tape les paroles dont tu te souviens" autocomplete="off" spellcheck="false">
             <button class="btn btn--principal" type="submit">Relancer</button>
           </div>
-          <p data-editeur-aide>Mal compris&#8239;? Corrige le texte : Voxe retiendra la correction.</p>
+          <p data-editeur-aide data-c="ecoute.aide">Mal compris&#8239;? Corrige le texte : Voxe retiendra la correction.</p>
         </form>
 
         <section class="recents" aria-labelledby="titre-recents">
@@ -99,7 +101,7 @@
           </label>
         </div>
         <ol class="liste" data-resultats></ol>
-        <p class="liste__note">Les versions live, remix ou karaoké passent après l'original.</p>
+        <p class="liste__note" data-c="ecoute.note">Les versions live, remix ou karaoké passent après l'original.</p>
       </aside>
     </section>
 
@@ -122,6 +124,8 @@
   </main>
 
   <script src="assets/js/config.js"></script>
+  <script src="assets/js/contenu.js"></script>
+  <script src="assets/js/rendu.js"></script>
   <script src="assets/js/voxe-core.js"></script>
   <script src="assets/js/poste.js"></script>
   <script src="assets/js/ecouter.js"></script>

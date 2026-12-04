@@ -20,6 +20,7 @@
     },
   });
   poste.exemple();
+  const essaiTxt = (Voxe.contenu.hero || {}).essai; if (essaiTxt) $("[data-essai]").textContent = essaiTxt;
   if (connecte) $("[data-essai]").textContent = "Connecté : tes écoutes sont gardées";
   else if (Voxe.store.essaiUtilise()) $("[data-essai]").innerHTML = '<a class="lien" href="connexion.html">Connecte-toi</a> pour écouter';
 

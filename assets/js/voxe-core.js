@@ -30,6 +30,8 @@
     globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
     recommencer: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
     corbeille: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    soleil: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    lune: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     sortie: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
   };
   function injecterSprite() {
@@ -54,6 +56,37 @@
     if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
     t.textContent = texte; t.classList.add("visible");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("visible"), 3200);
+  };
+
+  /* ---------------- Thème clair / sombre ----------------
+   * Le choix est gardé dans ce navigateur ; sans choix, on suit le réglage du système.
+   * Un petit script dans le <head> de chaque page pose data-theme avant l'affichage (pas de flash).
+   */
+  Voxe.Theme = {
+    cle: "voxe.theme",
+    choisi() { try { const t = localStorage.getItem(this.cle); return t === "clair" || t === "sombre" ? t : null; } catch (e) { return null; } },
+    systeme() { return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "sombre" : "clair"; },
+    actuel() { return document.documentElement.dataset.theme || this.choisi() || this.systeme(); },
+    poser(t, garder) {
+      document.documentElement.dataset.theme = t;
+      if (garder) { try { localStorage.setItem(this.cle, t); } catch (e) {} }
+      Voxe.$$("[data-theme-bascule]").forEach((b) => this.peindre(b));
+    },
+    peindre(b) {
+      const sombre = this.actuel() === "sombre";
+      b.innerHTML = Voxe.icone(sombre ? "soleil" : "lune");
+      b.setAttribute("aria-label", sombre ? "Passer en mode clair" : "Passer en mode sombre");
+      b.title = sombre ? "Mode clair" : "Mode sombre";
+    },
+    monter() {
+      if (document.body.classList.contains("admin")) return; // le panel admin reste en clair
+      this.poser(this.actuel(), false);
+      Voxe.$$("[data-theme-bascule]").forEach((b) => {
+        if (b.dataset.pret) return; b.dataset.pret = "1";
+        b.addEventListener("click", () => this.poser(this.actuel() === "sombre" ? "clair" : "sombre", true));
+      });
+      if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (!this.choisi()) this.poser(this.systeme(), false); });
+    },
   };
 
   /* ---------------- Stockage local (try/catch : peut être indisponible) ---------------- */
@@ -99,7 +132,10 @@
   };
 
   /* ---------------- Artistes (autocomplétion locale, reprise de l'appli) ---------------- */
-  Voxe.ARTISTES = ["Gazo", "Ninho", "Jul", "Booba", "PNL", "Damso", "Hamza", "Maes", "Tiakola", "SDM", "Werenoi", "Bouss", "PLK", "SCH", "Niska", "Kaaris", "Nekfeu", "Orelsan", "Vald", "Laylow", "Freeze Corleone", "Aya Nakamura", "Soolking", "Lacrim", "Zola", "Koba LaD", "Leto", "Heuss L'Enfoiré", "Kalash Criminel", "Josman", "Luidji", "Dinos", "Alpha Wann", "Alonzo", "Soprano", "Gims", "Dadju", "Tayc", "Keblack", "Naza", "MHD", "Hornet La Frappe", "Sofiane", "Rohff", "Dosseh", "Gradur", "Rim'K", "13 Block", "Favé", "Kerchak", "Ziak", "La Mano 1.9", "Jungeli", "Yamê", "Central Cee", "Dave", "Stormzy", "Skepta", "Headie One", "Fredo", "Digga D", "Aitch", "J Hus", "M Huncho", "Nemzzz", "Ed Sheeran", "Drake", "Travis Scott", "Kendrick Lamar", "Future", "Young Thug", "Lil Baby", "21 Savage", "Metro Boomin", "Kanye West", "Playboi Carti", "Gunna", "Offset", "Quavo", "Lil Durk", "Kodak Black", "Pop Smoke", "Juice WRLD", "XXXTentacion", "Eminem", "50 Cent", "Snoop Dogg", "Rick Ross", "Nicki Minaj", "Cardi B", "SZA", "The Weeknd", "Post Malone", "Chris Brown", "Lil Uzi Vert", "A$AP Rocky", "J. Cole", "Don Toliver", "Bad Bunny", "Rosalía", "Quevedo", "Morad", "Myke Towers", "Eladio Carrión", "Rels B", "C. Tangana"];
+  const ARTISTES_DEFAUT = ["Gazo", "Ninho", "Jul", "Booba", "PNL", "Damso", "Hamza", "Maes", "Tiakola", "SDM", "Werenoi", "Bouss", "PLK", "SCH", "Niska", "Kaaris", "Nekfeu", "Orelsan", "Vald", "Laylow", "Freeze Corleone", "Aya Nakamura", "Soolking", "Lacrim", "Zola", "Koba LaD", "Leto", "Heuss L'Enfoiré", "Kalash Criminel", "Josman", "Luidji", "Dinos", "Alpha Wann", "Alonzo", "Soprano", "Gims", "Dadju", "Tayc", "Keblack", "Naza", "MHD", "Hornet La Frappe", "Sofiane", "Rohff", "Dosseh", "Gradur", "Rim'K", "13 Block", "Favé", "Kerchak", "Ziak", "La Mano 1.9", "Jungeli", "Yamê", "Central Cee", "Dave", "Stormzy", "Skepta", "Headie One", "Fredo", "Digga D", "Aitch", "J Hus", "M Huncho", "Nemzzz", "Ed Sheeran", "Drake", "Travis Scott", "Kendrick Lamar", "Future", "Young Thug", "Lil Baby", "21 Savage", "Metro Boomin", "Kanye West", "Playboi Carti", "Gunna", "Offset", "Quavo", "Lil Durk", "Kodak Black", "Pop Smoke", "Juice WRLD", "XXXTentacion", "Eminem", "50 Cent", "Snoop Dogg", "Rick Ross", "Nicki Minaj", "Cardi B", "SZA", "The Weeknd", "Post Malone", "Chris Brown", "Lil Uzi Vert", "A$AP Rocky", "J. Cole", "Don Toliver", "Bad Bunny", "Rosalía", "Quevedo", "Morad", "Myke Towers", "Eladio Carrión", "Rels B", "C. Tangana"];
+
+  Object.defineProperty(Voxe, "ARTISTES", { get: () => (Voxe.contenu && Array.isArray(Voxe.contenu.artistes) && Voxe.contenu.artistes.length ? Voxe.contenu.artistes : ARTISTES_DEFAUT) });
+  Voxe.passageEnMs = (t) => { const m = String(t || "").match(/^(\d+):(\d{1,2})$/); return m ? (Number(m[1]) * 60 + Number(m[2])) * 1000 : 0; };
 
   Voxe.suggererArtistes = (saisie, limite = 8) => {
     const q = Voxe.normaliser(saisie);
@@ -113,12 +149,10 @@
   };
 
   /* ---------------- API (moteur Python) ---------------- */
-  const DEMO = [
-    { titre: "Sous la pluie", artiste: "Lino Vega", score: 97, source: "Mélodie + paroles", certain: true, offset_ms: 72000, paroles: "j'ai fait le tour de la ville", preview_url: "" },
-    { titre: "Ville éteinte", artiste: "Kassim feat. Naëlle", score: 81, source: "Paroles", offset_ms: 48000, preview_url: "" },
-    { titre: "Le tour", artiste: "Moha D", score: 54, source: "Mélodie", preview_url: "" },
-    { titre: "Tour de ville (Remix)", artiste: "Lino Vega, Sael", score: 31, source: "Mélodie", version_speciale: true, preview_url: "" },
-  ];
+  const demoResultats = () => {
+    const d = (Voxe.contenu && Voxe.contenu.demo) || {};
+    return (d.resultats || []).map((r) => ({ titre: r.titre, artiste: r.artiste, score: Number(r.score) || 0, source: r.source, certain: !!r.certain, offset_ms: Voxe.passageEnMs(r.passage), paroles: r.certain ? d.transcription || "" : "", preview_url: r.preview_url || "" }));
+  };
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
   async function appel(chemin, corps) {
@@ -132,8 +166,8 @@
     async identifier(audio, opts) {
       if (Voxe.config.demo) {
         await pause(1800);
-        const res = opts.mode === "melodie" ? DEMO.map((p) => ({ ...p, source: "Mélodie", certain: false, score: Math.max(22, p.score - 30) })).slice(0, 3) : DEMO;
-        return { transcription: opts.mode === "melodie" ? "" : "j'ai fait le tour de la ville", resultats: filtrerArtiste(res, opts.artiste), demo: true };
+        const res = opts.mode === "melodie" ? demoResultats().map((p) => ({ ...p, source: "Mélodie", certain: false, score: Math.max(22, p.score - 30) })).slice(0, 3) : demoResultats();
+        return { transcription: opts.mode === "melodie" ? "" : ((Voxe.contenu.demo || {}).transcription || ""), resultats: filtrerArtiste(res, opts.artiste), demo: true };
       }
       const fd = new FormData();
       fd.append("audio", audio, "ecoute.webm");
@@ -142,7 +176,7 @@
     },
     /** Relance la recherche à partir de paroles corrigées. */
     async paroles(texte, opts) {
-      if (Voxe.config.demo) { await pause(1100); return { transcription: texte, resultats: filtrerArtiste(DEMO.filter((p) => p.source !== "Mélodie"), opts.artiste), demo: true }; }
+      if (Voxe.config.demo) { await pause(1100); return { transcription: texte, resultats: filtrerArtiste(demoResultats().filter((p) => p.source !== "Mélodie"), opts.artiste), demo: true }; }
       return appel("/api/paroles", JSON.stringify({ texte, transcription_brute: opts.transcriptionBrute || "", pays: opts.pays, artiste: opts.artiste || "" }));
     },
     async artistes(q) {
@@ -160,11 +194,12 @@
   Voxe.Ecran = class {
     constructor(el) { this.el = el; this.contenu = Voxe.$(".ecran__contenu", el) || el; this.barres = []; }
     _poser(html, etat) {
+      if (Voxe.Lecteur && Voxe.Lecteur.bouton && this.el.contains(Voxe.Lecteur.bouton)) Voxe.Lecteur.arreter();
       this.el.dataset.etat = etat;
       this.contenu.innerHTML = html;
       if (etat === "resultat" || etat === "message") { this.contenu.classList.remove("entre"); void this.contenu.offsetWidth; this.contenu.classList.add("entre"); }
     }
-    resultat(p, statut = "Identifié · paroles vérifiées") {
+    resultat(p, statut = "Identifié · paroles vérifiées", opts = {}) {
       const e = Voxe.echapper;
       const infos = [p.offset_ms ? `Passage ${Voxe.temps(p.offset_ms)}` : "", (p.source || "").toLowerCase()].filter(Boolean).join(" · ");
       this._poser(`
@@ -172,7 +207,7 @@
         <p class="ecran__titre">${e(p.titre)}</p>
         <p class="ecran__artiste">${e(p.artiste)}</p>
         ${p.paroles ? `<div class="ecran__sep"></div><p class="ecran__paroles"><span class="t-legende">Paroles</span><q>${e(p.paroles)}</q></p>` : ""}
-        ${infos ? `<p class="ecran__infos t-legende">${e(infos)}</p>` : ""}`, "resultat");
+        ${infos || opts.extrait ? `<div class="ecran__pied">${infos ? `<p class="ecran__infos t-legende">${e(infos)}</p>` : "<span></span>"}${opts.extrait ? `<button class="ecran__extrait" type="button" data-extrait-ecran data-duree="${Number(opts.extrait)}" aria-label="Écouter l'extrait de ${e(p.titre)}">${Voxe.icone("lecture", "i-s")}<span>${Number(opts.extrait)} s</span></button>` : ""}</div>` : ""}`, "resultat");
     }
     message(statut, titre, sous = "", infos = "") {
       const e = Voxe.echapper;
@@ -359,26 +394,77 @@
     }
   };
 
-  /* ---------------- Extraits audio (8 à 15 s) ---------------- */
+  /* ---------------- Extraits audio (8 à 15 s) ----------------
+   * Le moteur peut renvoyer preview_url. Sinon, on cherche l'extrait de 30 s d'Apple Music
+   * (API iTunes Search : gratuite, sans clé) à partir du titre et de l'artiste.
+   */
+  const extraits = new Map();
+  function jsonp(url, delai = 7000) {
+    return new Promise((ok, ko) => {
+      const nom = "voxeJsonp" + Math.random().toString(36).slice(2);
+      const sc = document.createElement("script");
+      const fin = () => { delete window[nom]; sc.remove(); clearTimeout(t); };
+      const t = setTimeout(() => { fin(); ko(new Error("délai")); }, delai);
+      window[nom] = (d) => { fin(); ok(d); };
+      sc.src = url + "&callback=" + nom; sc.onerror = () => { fin(); ko(new Error("réseau")); };
+      document.head.appendChild(sc);
+    });
+  }
+  function meilleur(resultats, p) {
+    const t = Voxe.normaliser(p.titre), a = Voxe.normaliser(p.artiste);
+    const note = (r) => {
+      const rt = Voxe.normaliser(r.trackName), ra = Voxe.normaliser(r.artistName);
+      return (rt === t ? 4 : rt.includes(t) || t.includes(rt) ? 2 : 0) + (a && (ra.includes(a) || a.includes(ra)) ? 3 : 0);
+    };
+    return resultats.filter((r) => r.previewUrl).map((r) => [note(r), r]).sort((x, y) => y[0] - x[0]).map((x) => x[1])[0];
+  }
+  Voxe.trouverExtrait = (p) => {
+    if (!p) return Promise.resolve("");
+    if (p.preview_url) return Promise.resolve(p.preview_url);
+    const k = Voxe.cle(p);
+    if (!extraits.has(k)) {
+      const url = "https://itunes.apple.com/search?media=music&entity=song&limit=10&country=FR&term=" + encodeURIComponent(`${p.artiste || ""} ${p.titre || ""}`.trim());
+      const pr = (async () => {
+        let d;
+        try { const r = await fetch(url); if (!r.ok) throw new Error(r.status); d = await r.json(); }
+        catch (e) { d = await jsonp(url); }
+        const m = meilleur((d && d.results) || [], p);
+        return m ? m.previewUrl : "";
+      })().catch(() => { extraits.delete(k); return ""; });
+      extraits.set(k, pr);
+    }
+    return extraits.get(k);
+  };
+
   Voxe.Lecteur = {
-    audio: null, bouton: null, minuteur: null,
-    basculer(bouton, url, duree) {
+    audio: null, bouton: null, minuteur: null, jeton: 0,
+    etiquette(bouton, contenu) { const s = Voxe.$("span", bouton); if (s) s.textContent = contenu; },
+    async basculer(bouton, piste, duree) {
       const memeBouton = this.bouton === bouton; this.arreter(); if (memeBouton) return;
-      if (!url) return;
-      this.audio = new Audio(url); this.bouton = bouton; let reste = duree;
-      bouton.dataset.lecture = "true"; bouton.innerHTML = `${Voxe.icone("pause")}<span>${reste} s</span>`;
-      this.audio.play().catch(() => { Voxe.toast("Impossible de lire l'extrait."); this.arreter(); });
-      this.minuteur = setInterval(() => { reste--; if (reste <= 0) return this.arreter(); const s = Voxe.$("span", bouton); if (s) s.textContent = `${reste} s`; }, 1000);
-      this.audio.addEventListener("ended", () => this.arreter());
+      const jeton = this.jeton; this.bouton = bouton;
+      bouton.dataset.lecture = "charge"; bouton.setAttribute("aria-busy", "true"); this.etiquette(bouton, "…");
+      const url = typeof piste === "string" ? piste : await Voxe.trouverExtrait(piste);
+      if (jeton !== this.jeton) return; // arrêté ou autre extrait lancé entre-temps
+      bouton.removeAttribute("aria-busy");
+      if (!url) { this.arreter(); Voxe.toast("Pas d'extrait disponible pour ce titre."); return; }
+      let reste = duree;
+      this.audio = new Audio(url);
+      bouton.dataset.lecture = "true"; bouton.innerHTML = `${Voxe.icone("pause", bouton.classList.contains("ecran__extrait") ? "i-s" : "")}<span>${reste} s</span>`;
+      this.audio.play().catch(() => { if (jeton === this.jeton) { this.arreter(); Voxe.toast("Impossible de lire l'extrait."); } });
+      this.minuteur = setInterval(() => { reste--; if (reste <= 0) return this.arreter(); this.etiquette(bouton, `${reste} s`); }, 1000);
+      this.audio.addEventListener("ended", () => { if (jeton === this.jeton) this.arreter(); });
     },
     arreter() {
+      this.jeton++;
       clearInterval(this.minuteur); if (this.audio) { this.audio.pause(); this.audio = null; }
-      if (this.bouton) { this.bouton.dataset.lecture = "false"; this.bouton.innerHTML = `${Voxe.icone("lecture")}<span>${this.bouton.dataset.duree} s</span>`; }
+      const b = this.bouton;
+      if (b) { b.dataset.lecture = "false"; b.removeAttribute("aria-busy"); b.innerHTML = `${Voxe.icone("lecture", b.classList.contains("ecran__extrait") ? "i-s" : "")}<span>${b.dataset.duree} s</span>`; }
       this.bouton = null;
     },
   };
 
   /* ---------------- Init commune ---------------- */
-  document.addEventListener("DOMContentLoaded", injecterSprite, { once: true });
-  if (document.readyState !== "loading") injecterSprite();
+  const init = () => { injecterSprite(); Voxe.Theme.monter(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  else init();
 })();

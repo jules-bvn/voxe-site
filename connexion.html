@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#A69585">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/montserrat-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{var t=localStorage.getItem("voxe.theme");if(t!=="clair"&&t!=="sombre")t=matchMedia("(prefers-color-scheme: dark)").matches?"sombre":"clair";document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="stylesheet" href="assets/css/voxe.css">
 </head>
 <body>
@@ -16,12 +17,12 @@
       <div style="display:grid;gap:16px">
         <div class="ecran" data-etat="resultat">
           <div class="ecran__contenu">
-            <div class="ecran__haut"><span class="ecran__statut t-legende"><i class="ecran__temoin"></i><span data-statut>De retour</span></span><span class="ecran__score"></span></div>
-            <p class="ecran__titre" data-titre>Ton historique t'attend</p>
-            <p class="ecran__artiste" data-sous>80 recherches gardées · 6 favoris</p>
+            <div class="ecran__haut"><span class="ecran__statut t-legende"><i class="ecran__temoin"></i><span data-statut data-c="connexion.ecranStatut">De retour</span></span><span class="ecran__score"></span></div>
+            <p class="ecran__titre" data-titre data-c="connexion.ecranTitre">Ton historique t'attend</p>
+            <p class="ecran__artiste" data-sous data-c="connexion.ecranSous">80 recherches gardées · 6 favoris</p>
             <div class="ecran__sep"></div>
-            <p class="ecran__paroles"><span class="t-legende">Paroles</span><q>sous la pluie, ville éteinte…</q></p>
-            <p class="ecran__infos t-legende">Même compte sur le site et l'appli iPhone</p>
+            <p class="ecran__paroles"><span class="t-legende">Paroles</span><q data-c="connexion.ecranParoles">sous la pluie, ville éteinte…</q></p>
+            <p class="ecran__infos t-legende" data-c="connexion.ecranInfos">Même compte sur le site et l'appli iPhone</p>
           </div>
         </div>
         <ul class="touches" aria-hidden="true">
@@ -33,10 +34,11 @@
           <li><span class="touche" data-pleine="false"><span class="touche__haut"><span class="touche__num">6</span><i class="touche__led"></i></span><span class="touche__titre">Libre</span></span></li>
         </ul>
       </div>
-      <p class="mention">Exemple d'affichage : titres fictifs.</p>
+      <p class="mention" data-c="connexion.mention">Exemple d'affichage : titres fictifs.</p>
     </aside>
 
     <section class="connexion__form">
+      <button class="theme-bascule connexion__theme" type="button" data-theme-bascule aria-label="Changer de thème"></button>
       <form class="formulaire" novalidate>
         <h1 class="t-section" data-form-titre>Connexion</h1>
         <p class="formulaire__bascule"><span data-bascule-texte>Pas encore de compte&#8239;?</span> <button type="button" data-bascule>Créer un compte</button></p>
@@ -70,7 +72,7 @@
 
         <a class="essai" href="index.html#poste">
           <svg class="i" aria-hidden="true"><use href="#i-micro"></use></svg>
-          <span><strong>Juste une écoute, sans compte</strong><small>Le résultat s'affiche, mais rien n'est gardé.</small></span>
+          <span><strong data-c="connexion.essaiTitre">Juste une écoute, sans compte</strong><small data-c="connexion.essaiTexte">Le résultat s'affiche, mais rien n'est gardé.</small></span>
           <svg class="i" aria-hidden="true"><use href="#i-droite"></use></svg>
         </a>
       </form>
@@ -78,6 +80,8 @@
   </main>
 
   <script src="assets/js/config.js"></script>
+  <script src="assets/js/contenu.js"></script>
+  <script src="assets/js/rendu.js"></script>
   <script src="assets/js/voxe-core.js"></script>
   <script src="assets/js/connexion.js"></script>
 </body>

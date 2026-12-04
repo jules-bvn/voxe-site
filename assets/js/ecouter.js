@@ -24,7 +24,7 @@
     pays: () => pays.value,
     auResultat: (rep) => traiter(rep),
   });
-  poste.ecran.message("Prêt", "Appuie sur Écouter", "Chante ou fredonne près du micro", Voxe.config.demo ? "Mode démonstration · résultats fictifs" : "");
+  poste.ecran.message("Prêt", (Voxe.contenu.ecoute || {}).pretTitre || "Appuie sur Écouter", (Voxe.contenu.ecoute || {}).pretSous || "", Voxe.config.demo ? "Mode démonstration · résultats fictifs" : "");
 
   function traiter(rep) {
     resultats = rep.resultats || [];
@@ -46,7 +46,7 @@
       ${opts.supprimer
         ? `<button class="icone-btn" type="button" data-supprimer aria-label="Retirer ${e(p.titre)} de l'historique">${icone("corbeille", "i-s")}</button>`
         : `<button class="icone-btn" type="button" data-favori aria-pressed="${fav}" aria-label="${fav ? "Retirer des" : "Ajouter aux"} favoris : ${e(p.titre)}">${icone("etoile", "i-s")}</button>`}
-      <button class="extrait" type="button" data-extrait data-duree="${duree}" ${p.preview_url ? "" : 'disabled title="Extrait indisponible en mode démonstration"'} aria-label="Écouter l'extrait de ${e(p.titre)}">${icone("lecture")}<span>${duree} s</span></button>
+      <button class="extrait" type="button" data-extrait data-duree="${duree}" aria-label="Écouter l'extrait de ${e(p.titre)}">${icone("lecture")}<span>${duree} s</span></button>
     </li>`;
   };
   function brancher(liste, source) {
@@ -58,7 +58,7 @@
         b.setAttribute("aria-pressed", String(on)); Voxe.toast(on ? `« ${p.titre} » ajouté aux favoris.` : `« ${p.titre} » retiré des favoris.`);
         if (liste.matches("[data-liste-favoris]")) rendreFavoris();
       } else if (ev.target.closest("[data-extrait]")) {
-        const b = ev.target.closest("[data-extrait]"); Voxe.Lecteur.basculer(b, p.preview_url, Number(b.dataset.duree));
+        const b = ev.target.closest("[data-extrait]"); Voxe.Lecteur.basculer(b, p, Number(b.dataset.duree));
       } else if (ev.target.closest("[data-supprimer]")) {
         Voxe.store.retirerHistorique(li.dataset.cle); rendreHistorique(); rendreRecents();
       } else if (!ev.target.closest("button")) {
@@ -68,6 +68,7 @@
   }
   function rendreResultats() {
     const autres = resultats.slice(1);
+    autres.slice(0, 4).forEach((p) => Voxe.trouverExtrait(p));
     const el = $("[data-resultats]");
     el.innerHTML = autres.length ? autres.map((p, i) => ligne(p, i + 2)).join("") : `<li class="vide">${resultats.length ? "Un seul résultat fiable : il est sur l'écran." : "Les autres propositions apparaîtront ici après une écoute."}</li>`;
   }

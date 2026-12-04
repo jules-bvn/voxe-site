@@ -14,7 +14,8 @@
   const afficherMessage = (t) => { msg.textContent = t; msg.hidden = !t; };
 
   function appliquerMode() {
-    $("[data-form-titre]").textContent = inscription ? "Créer un compte" : "Connexion";
+    const cc = Voxe.contenu.connexion || {};
+    $("[data-form-titre]").textContent = inscription ? (cc.titreInscription || "Créer un compte") : (cc.titre || "Connexion");
     $("[data-bascule-texte]").textContent = inscription ? "Déjà un compte ?" : "Pas encore de compte ?";
     $("[data-bascule]").textContent = inscription ? "Se connecter" : "Créer un compte";
     $("[data-soumettre]").textContent = inscription ? "Créer mon compte" : "Se connecter";

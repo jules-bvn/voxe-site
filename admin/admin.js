@@ -37,7 +37,7 @@
   $("[data-login]").addEventListener("submit", async (e) => {
     e.preventDefault();
     const err = $("[data-login-erreur]");
-    if (!ACCES) { err.textContent = "Fichier admin-acces.js manquant."; return; }
+    if (!ACCES) { err.textContent = `Fichier introuvable : ${location.origin}/assets/js/admin-acces.js. Vérifie qu'il est bien dans le dépôt (dossier assets/js, ou public/assets/js si le projet utilise Vite ou Next.js), puis redéploie.`; return; }
     if (!window.crypto || !crypto.subtle) { err.textContent = "Ouvre le panel via http://localhost ou en HTTPS (la vérification du mot de passe en a besoin)."; return; }
     if (Date.now() < bloqueJusqua) { err.textContent = `Trop d'essais. Réessaie dans ${Math.ceil((bloqueJusqua - Date.now()) / 1000)} s.`; return; }
     const email = $("#a-email").value.trim().toLowerCase(), mdp = $("#a-mdp").value;
