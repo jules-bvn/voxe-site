@@ -646,7 +646,28 @@
       const a = jouer(m.titre.preview, 30); air.innerHTML = `${I("pause")} Arrêter l'air`;
       a.addEventListener("pause", () => { if (air.isConnected) air.innerHTML = `${I("lecture")} Écouter l'air`; }, { once: true });
     });
-    $("[data-pret]").addEventListener("click", () => chanter(m));
+    $("[data-pret]").addEventListener("click", (ev) => preparerMicro(m, ev.currentTarget));
+  }
+  // Vérifie le micro AVANT de lancer les paroles : demande l'autorisation et explique clairement ce qui bloque.
+  async function preparerMicro(m, bouton) {
+    bouton.disabled = true; bouton.innerHTML = `${I("micro")} Ouverture du micro…`;
+    const souci = (titre, texte) => {
+      ecran(`${haut("Micro", "")}<p class="ecran__titre">${e(titre)}</p><p class="ecran__artiste">${e(texte)}</p>`, "message");
+      zoneReponse(`<div class="partie__actions"><button class="btn btn--principal" type="button" data-reessayer-micro>Réessayer</button><button class="btn btn--secondaire" type="button" data-retour-jeux>Retour aux jeux</button></div>`);
+      $("[data-reessayer-micro]").addEventListener("click", () => mancheKaraoke(m));
+      $("[data-retour-jeux]").addEventListener("click", quitter);
+    };
+    if (!SR) return souci("Karaoké indisponible ici", "Ce navigateur n'a pas de reconnaissance vocale : ouvre Voxe dans Chrome, Edge ou Safari.");
+    if (!window.isSecureContext || location.protocol === "file:") return souci("Ouvre le site en ligne", "Le micro ne marche que sur une adresse https (le site en ligne) ou sur localhost, pas en ouvrant le fichier directement.");
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try { const flux = await navigator.mediaDevices.getUserMedia({ audio: true }); flux.getTracks().forEach((t) => t.stop()); }
+      catch (er) {
+        const refus = er && (er.name === "NotAllowedError" || er.name === "SecurityError");
+        return souci(refus ? "Micro refusé" : "Aucun micro trouvé", refus ? "Autorise le micro pour ce site (cadenas à gauche de l'adresse → Micro : autoriser), puis réessaie." : "Branche ou active un micro, puis réessaie.");
+      }
+    }
+    try { chanter(m); }
+    catch (er) { console.error("[Voxe karaoké]", er); souci("Le karaoké n'a pas pu démarrer", String((er && er.message) || er)); }
   }
   function chanter(m) {
     const R = P.regle, s = m.section;
@@ -669,8 +690,13 @@
       const vu = (mic.finals.join(" ") + " " + interim).trim();
       const z = $("[data-entendu]"); if (z) z.textContent = vu ? "« " + vu.split(/\s+/).slice(-14).join(" ") + " »" : "…";
     };
-    rec.onerror = (ev) => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed" || ev.error === "audio-capture") mic.erreur = ev.error; };
-    rec.onend = () => { if (!mic.stop && !mic.erreur) { try { rec.start(); } catch (er) {} } };
+    // « network » : le navigateur n'arrive pas à joindre son service de reconnaissance (fréquent sur Brave et Opera)
+    let relances = 0;
+    rec.onerror = (ev) => {
+      console.warn("[Voxe karaoké] reconnaissance vocale :", ev.error);
+      if (["not-allowed", "service-not-allowed", "audio-capture", "network", "language-not-supported"].includes(ev.error)) mic.erreur = ev.error;
+    };
+    rec.onend = () => { if (!mic.stop && !mic.erreur && relances++ < 40) { try { rec.start(); } catch (er) {} } };
     try { rec.start(); } catch (er) { mic.erreur = "start"; }
     // 3, 2, 1… puis défilement
     let t0 = 0, raf = 0, termine = false;
@@ -698,7 +724,11 @@
     $("[data-arreter]").addEventListener("click", () => conclure());
     function echec() {
       termine = true; cancelAnimationFrame(raf); arreterChrono(); arreterMicro();
-      ecran(`${haut("Micro", "")}<p class="ecran__titre">Micro indisponible</p><p class="ecran__artiste">Autorise le micro pour ce site (cadenas à gauche de l'adresse), puis réessaie.</p>`, "message");
+      const msg = mic.erreur === "network" ? ["Reconnaissance vocale injoignable", "Ce navigateur bloque son service de reconnaissance vocale (souvent Brave ou Opera). Essaie Chrome ou Edge."]
+        : mic.erreur === "language-not-supported" ? ["Langue non prise en charge", "Ce navigateur ne reconnaît pas la langue de cette chanson."]
+        : mic.erreur === "audio-capture" ? ["Aucun micro trouvé", "Branche ou active un micro, puis réessaie."]
+        : ["Micro refusé", "Autorise le micro pour ce site (cadenas à gauche de l'adresse), puis réessaie."];
+      ecran(`${haut("Micro", "")}<p class="ecran__titre">${e(msg[0])}</p><p class="ecran__artiste">${e(msg[1])}</p>`, "message");
       zoneReponse(`<div class="partie__actions"><button class="btn btn--principal" type="button" data-reessayer-micro>Réessayer</button></div>`);
       $("[data-reessayer-micro]").addEventListener("click", () => mancheKaraoke(m));
     }
