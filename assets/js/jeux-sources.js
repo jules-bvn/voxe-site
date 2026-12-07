@@ -108,6 +108,29 @@
   /* ---------------- Titres : Apple Music (iTunes Search) ---------------- */
   const VERSIONS = /\b(remix|live|instrumental|karaok|acapella|a cappella|acoustic|acoustique|slowed|sped up|reverb|version|edit|interlude|skit|intro|outro)\b/i;
 
+  const versTitre = (r) => ({
+    id: r.trackId, titre: J.nettoyerTitre(r.trackName), artiste: r.artistName, album: J.nettoyerTitre(r.collectionName || ""),
+    pochette: (r.artworkUrl100 || "").replace(/\/\d+x\d+bb\./, "/600x600bb."), preview: r.previewUrl,
+    duree: Math.round((r.trackTimeMillis || 0) / 1000), lien: r.trackViewUrl || "", explicite: r.trackExplicitness === "explicit",
+  });
+
+  // Recherche libre (karaoké « je choisis ma chanson ») : titre et/ou artiste
+  J.rechercher = async (q) => {
+    q = String(q || "").trim(); if (q.length < 2) return [];
+    const k = "recherche." + norm(q);
+    const deja = cache.lire(k); if (deja) return deja;
+    const url = "https://itunes.apple.com/search?" + new URLSearchParams({ term: q, media: "music", entity: "song", limit: "15", country: "FR" });
+    let d;
+    try { d = await json(url); } catch (e) { d = await jsonp(url); }
+    const vus = new Set();
+    const res = ((d && d.results) || [])
+      .filter((r) => r.kind === "song" && r.trackName && !/\b(karaok|instrumental)\b/i.test(r.trackName))
+      .map(versTitre)
+      .filter((t) => { const c = norm(t.titre) + "|" + norm(t.artiste); if (vus.has(c)) return false; vus.add(c); return true; });
+    cache.ecrire(k, res);
+    return res;
+  };
+
   async function chercherArtiste(artiste) {
     const k = "itunes." + norm(artiste);
     const deja = cache.lire(k); if (deja) return deja;
@@ -118,11 +141,7 @@
     const vus = new Set();
     const titres = ((d && d.results) || [])
       .filter((r) => r.kind === "song" && r.previewUrl && r.trackName && norm(r.artistName).includes(cible) && !VERSIONS.test(r.trackName))
-      .map((r) => ({
-        id: r.trackId, titre: J.nettoyerTitre(r.trackName), artiste: r.artistName, album: J.nettoyerTitre(r.collectionName || ""),
-        pochette: (r.artworkUrl100 || "").replace(/\/\d+x\d+bb\./, "/600x600bb."), preview: r.previewUrl,
-        duree: Math.round((r.trackTimeMillis || 0) / 1000), lien: r.trackViewUrl || "", explicite: r.trackExplicitness === "explicit",
-      }))
+      .map(versTitre)
       .filter((t) => { const c = norm(t.titre) + "|" + norm(t.artiste); if (vus.has(c)) return false; vus.add(c); return true; });
     titres.forEach((t, i) => (t.rang = i)); // l'ordre d'Apple suit à peu près la popularité
     cache.ecrire(k, titres);

@@ -44,7 +44,24 @@
       <div class="jeux-choix__reglages">
         <div class="ecran" data-etat="resultat" aria-live="polite"><div class="ecran__contenu" data-apercu></div></div>
 
-        <fieldset class="jeux-bloc">
+        <fieldset class="jeux-bloc" data-bloc-chanson hidden>
+          <legend class="jeux-bloc__titre"><span class="t-bloc">Chanson</span></legend>
+          <div class="niveau" role="radiogroup" aria-label="Choix de la chanson">
+            <label><input type="radio" name="chanson" value="hasard" data-mode-chanson><span>Au hasard</span></label>
+            <label><input type="radio" name="chanson" value="choix" data-mode-chanson><span>Je choisis</span></label>
+          </div>
+          <div class="choix-chanson" data-choix-chanson hidden>
+            <div class="recherche__champ">
+              <svg class="i" aria-hidden="true"><use href="#i-recherche"></use></svg>
+              <input type="search" data-q-chanson placeholder="Titre ou artiste, ex. « Sous la pluie Lino »" aria-label="Chercher une chanson" autocomplete="off" spellcheck="false">
+            </div>
+            <ul class="chansons" data-chansons aria-label="Résultats"></ul>
+            <p class="t-petit choix-chanson__etat" data-etat-chanson aria-live="polite"></p>
+            <label class="case"><input type="checkbox" data-entier><span>Chanter tout le morceau (sinon un passage, selon la difficulté)</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="jeux-bloc" data-bloc-styles>
           <legend class="jeux-bloc__titre"><span class="t-bloc">Style</span><span class="t-petit">Plusieurs choix possibles</span></legend>
           <div class="puces" data-styles></div>
         </fieldset>

@@ -94,7 +94,7 @@
   const vues = { choix: $('[data-vue="choix"]'), partie: $('[data-vue="partie"]'), fin: $('[data-vue="fin"]') };
   const montrer = (v) => { Object.entries(vues).forEach(([k, el]) => (el.hidden = k !== v)); window.scrollTo({ top: 0 }); };
 
-  const memo = Object.assign({ jeu: "blind", niveau: "moyen", styles: [] }, stock.lire("voxe.jeux.reglages", {}));
+  const memo = Object.assign({ jeu: "blind", niveau: "moyen", styles: [], chanson: "hasard", choisie: null, entier: false }, stock.lire("voxe.jeux.reglages", {}));
   if (!JEUX[memo.jeu]) memo.jeu = "blind";
   if (!NIVEAUX.includes(memo.niveau)) memo.niveau = "moyen";
   const nomsStyles = styles().map((s) => s.nom);
@@ -122,19 +122,28 @@
     const t = texteJeu(memo.jeu), r = records()[memo.jeu], def = JEUX[memo.jeu];
     $$("[data-niveau]").forEach((inp) => (inp.checked = inp.value === memo.niveau));
     $("[data-detail]").innerHTML = def.detail(def.niveaux[memo.niveau]).map(([k, v]) => `<div><dt class="t-legende">${e(k)}</dt><dd>${e(v)}</dd></div>`).join("");
-    const choix = memo.styles.length === nomsStyles.length ? "Tous les styles" : memo.styles.join(" + ") || "Aucun style choisi";
+    const choisir = memo.jeu === "karaoke" && memo.chanson === "choix";
+    const pret = choisir ? !!(memo.choisie && etatChanson.ok) : !!memo.styles.length;
+    const choix = choisir ? (memo.choisie ? `${memo.choisie.titre} — ${memo.choisie.artiste}` : "Choisis ta chanson") : memo.styles.length === nomsStyles.length ? "Tous les styles" : memo.styles.join(" + ") || "Aucun style choisi";
+    $("[data-bloc-chanson]").hidden = memo.jeu !== "karaoke";
+    $("[data-bloc-styles]").hidden = choisir;
+    $("[data-choix-chanson]").hidden = !choisir;
+    $$("[data-mode-chanson]").forEach((r) => (r.checked = r.value === memo.chanson));
+    $("[data-entier]").checked = !!memo.entier;
     $("[data-apercu]").innerHTML = `
-      <div class="ecran__haut"><span class="ecran__statut t-legende"><i class="ecran__temoin"></i>Prêt quand tu l'es</span><span class="ecran__score num">${def.manches} ${memo.jeu === "karaoke" ? "chansons" : "manches"}</span></div>
+      <div class="ecran__haut"><span class="ecran__statut t-legende"><i class="ecran__temoin"></i>Prêt quand tu l'es</span><span class="ecran__score num">${choisir ? "1 chanson" : `${def.manches} ${memo.jeu === "karaoke" ? "chansons" : "manches"}`}</span></div>
       <p class="ecran__titre">${e(t.nom)}</p>
-      <p class="ecran__artiste">${e(choix)} · ${NOM_NIVEAU[memo.niveau]}</p>
+      <p class="ecran__artiste">${e(choix)} · ${choisir && memo.entier ? "Morceau entier" : NOM_NIVEAU[memo.niveau]}</p>
       <div class="ecran__sep"></div>
       <p class="ecran__paroles"><span class="t-legende">Règle</span><q>${e(t.regle)}</q></p>
       <p class="ecran__infos t-legende">${r ? `Record ${pts(r.points)} · série max ${r.serie || 0}` : "Pas encore de record"}</p>`;
     const indispo = memo.jeu === "karaoke" && !SR;
     const lancer = $("[data-lancer]");
-    lancer.disabled = indispo || !memo.styles.length;
+    lancer.disabled = indispo || !pret;
     $("[data-note]").textContent = indispo ? "Le karaoké utilise la reconnaissance vocale du navigateur : ouvre Voxe dans Chrome, Edge ou Safari."
-      : !memo.styles.length ? "Choisis au moins un style."
+      : choisir && !memo.choisie ? "Cherche une chanson puis clique dessus."
+      : choisir && !etatChanson.ok ? "Choisis une chanson dont les paroles sont disponibles."
+      : !pret ? "Choisis au moins un style."
       : memo.jeu === "karaoke" ? "Il faudra autoriser le micro. Ta voix est transcrite par le navigateur pour être comparée aux paroles."
       : "Les points montent avec la rapidité et les séries.";
   }
@@ -153,6 +162,49 @@
     garder(); rendreStyles(); rendreApercu();
   });
   $$("[data-niveau]").forEach((inp) => inp.addEventListener("change", () => { memo.niveau = inp.value; garder(); rendreApercu(); }));
+
+  /* ---------------- Karaoké : choisir sa chanson ---------------- */
+  const etatChanson = { ok: false, paroles: null, jeton: 0 };
+  let resultatsChanson = [];
+  function peindreChansons() {
+    $("[data-chansons]").innerHTML = resultatsChanson.map((t, i) => `<li><button class="chanson" type="button" data-chanson="${i}" aria-pressed="${!!(memo.choisie && memo.choisie.id === t.id)}">
+      ${t.pochette ? `<img src="${e(t.pochette.replace("600x600", "100x100"))}" alt="" width="44" height="44" loading="lazy">` : `<span class="chanson__vide"></span>`}
+      <span class="chanson__texte"><span class="recap__titre">${e(t.titre)}</span><span class="recap__artiste">${e(t.artiste)}${t.album ? " · " + e(t.album) : ""}</span></span></button></li>`).join("");
+  }
+  async function verifierChanson(t) {
+    const j = ++etatChanson.jeton; etatChanson.ok = false; etatChanson.paroles = null;
+    const etat = $("[data-etat-chanson]");
+    if (!t) { etat.textContent = ""; rendreApercu(); return; }
+    etat.textContent = `Je cherche les paroles de « ${t.titre} »…`; rendreApercu();
+    const p = await J.paroles(t).catch(() => null);
+    if (j !== etatChanson.jeton) return;
+    etatChanson.ok = !!(p && p.lignes && p.lignes.length >= 4);
+    etatChanson.paroles = etatChanson.ok ? p : null;
+    etat.textContent = etatChanson.ok ? `Paroles synchronisées trouvées : ${p.lignes.length} lignes, prêt à chanter.` : p && p.texte ? "Paroles trouvées, mais sans le rythme : choisis une autre version ou un autre titre." : "Pas de paroles pour ce titre : choisis-en un autre.";
+    etat.dataset.ok = String(etatChanson.ok);
+    rendreApercu();
+  }
+  let minuterieRecherche = 0, jetonRecherche = 0;
+  $("[data-q-chanson]").addEventListener("input", (ev) => {
+    clearTimeout(minuterieRecherche);
+    const q = ev.target.value;
+    minuterieRecherche = setTimeout(async () => {
+      const j = ++jetonRecherche;
+      if (q.trim().length < 2) { resultatsChanson = []; peindreChansons(); return; }
+      $("[data-etat-chanson]").textContent = "Recherche…";
+      try { const r = await J.rechercher(q); if (j !== jetonRecherche) return; resultatsChanson = r; peindreChansons();
+        $("[data-etat-chanson]").textContent = r.length ? (memo.choisie ? $("[data-etat-chanson]").textContent : "Clique sur la bonne chanson.") : "Aucun résultat.";
+        if (memo.choisie && r.length) verifierChanson(memo.choisie);
+      } catch (er) { if (j === jetonRecherche) $("[data-etat-chanson]").textContent = "Recherche impossible, vérifie ta connexion."; }
+    }, 350);
+  });
+  $("[data-chansons]").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-chanson]"); if (!b) return;
+    memo.choisie = resultatsChanson[Number(b.dataset.chanson)]; garder(); peindreChansons(); verifierChanson(memo.choisie);
+  });
+  $$("[data-mode-chanson]").forEach((r) => r.addEventListener("change", () => { memo.chanson = r.value; garder(); rendreApercu(); if (r.value === "choix") { if (memo.choisie && !resultatsChanson.length) { resultatsChanson = [memo.choisie]; peindreChansons(); verifierChanson(memo.choisie); } setTimeout(() => $("[data-q-chanson]").focus(), 30); } }));
+  $("[data-entier]").addEventListener("change", (ev) => { memo.entier = ev.target.checked; garder(); rendreApercu(); });
+  if (memo.choisie) { resultatsChanson = [memo.choisie]; }
   $("[data-lancer]").addEventListener("click", () => lancerPartie());
 
   /* ================================================================
@@ -260,7 +312,9 @@
     P = Q = {
       jeu: memo.jeu, niveau: memo.niveau, regle: def.niveaux[memo.niveau], manches: [], i: 0, score: 0, serie: 0, serieMax: 0, temps: [],
       stylesNoms: memo.styles.length === nomsStyles.length ? "Tous styles" : memo.styles.join(" + "),
+      choisie: memo.jeu === "karaoke" && memo.chanson === "choix" ? memo.choisie : null, entier: !!memo.entier,
     };
+    if (P.choisie) P.stylesNoms = "Ta chanson";
     const partie = P;
     squelettePartie(); montrer("partie");
     $("[data-regle]").textContent = texteJeu(P.jeu).regle;
@@ -270,7 +324,7 @@
     try {
       const manches = await preparer(P, choisis, avance);
       if (partie.annule) return;
-      if (manches.length < Math.min(3, def.manches)) throw new Error("Pas assez de titres exploitables pour cette sélection. Essaie un autre style ou un autre niveau.");
+      if (manches.length < (P.choisie ? 1 : Math.min(3, def.manches))) throw new Error("Pas assez de titres exploitables pour cette sélection. Essaie un autre style ou un autre niveau.");
       P.manches = manches;
       peindreHaut();
       jouerManche();
@@ -303,6 +357,12 @@
       const { titres, tous } = await J.reserve({ styles: choisis, niveau: p.niveau, besoin: n * 3 });
       const prets = await J.avecParoles(titres, n, (pr) => lignesJouables(pr.texte).length >= 3, avance);
       return prets.map(({ titre, paroles }) => Object.assign({ titre }, questionPhrase(paroles.texte, R))).filter((m) => m.ligne);
+    }
+    if (p.jeu === "karaoke" && p.choisie) {
+      const pr = (etatChanson.paroles && memo.choisie && memo.choisie.id === p.choisie.id) ? etatChanson.paroles : await J.paroles(p.choisie);
+      if (!pr || !pr.lignes || pr.lignes.length < 4) throw new Error("Pas de paroles synchronisées pour cette chanson. Choisis-en une autre.");
+      const section = p.entier ? morceauEntier(pr.lignes) : sectionKaraoke(pr.lignes, R.lignes) || debutKaraoke(pr.lignes, R.lignes);
+      return [{ titre: p.choisie, section, langue: langue(pr.texte) }];
     }
     if (p.jeu === "karaoke") {
       const { titres } = await J.reserve({ styles: choisis, niveau: p.niveau, besoin: 12 });
@@ -369,6 +429,9 @@
     const t0 = bloc[0].t - 0.6;
     return bloc.map((l) => ({ texte: l.texte, de: l.t - t0, a: Math.min(l.fin, l.t + 10) - t0 }));
   }
+  // Morceau entier, ou à défaut le début : temps relatifs au premier vers
+  function morceauEntier(lignes) { const t0 = lignes[0].t - 0.6; return lignes.map((l) => ({ texte: l.texte, de: l.t - t0, a: Math.min(l.fin, l.t + 10) - t0 })); }
+  function debutKaraoke(lignes, nb) { return morceauEntier(lignes.slice(0, nb)); }
   function langue(texte) {
     const m = J.mots(texte).map((x) => Voxe.normaliser(x));
     const compte = (liste) => m.filter((x) => liste.includes(x)).length;
@@ -720,5 +783,6 @@
 
   window.addEventListener("beforeunload", () => { arreterMicro(); couperSon(); });
   rendreChoix();
+  if (memo.choisie) { peindreChansons(); verifierChanson(memo.choisie); }
   const h = location.hash.slice(1); if (JEUX[h]) { memo.jeu = h; rendreChoix(); }
 })();

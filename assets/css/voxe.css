@@ -741,3 +741,23 @@ button { cursor: pointer; }
   .fin__chiffres { gap: 16px 28px; }
 }
 :root[data-theme="sombre"] .reponse[data-etat="juste"] .reponse__sous { color: var(--encre-marque); }
+
+/* Karaoké : choisir sa chanson */
+.choix-chanson { display: grid; gap: 12px; margin-top: 4px; }
+.choix-chanson[hidden] { display: none; }
+.choix-chanson .recherche__champ input { flex: 1; min-width: 0; border: 0; background: none; outline: 0; font: inherit; font-size: 15px; color: var(--nuit); }
+.chansons { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 312px; overflow: auto; }
+.chansons:empty { display: none; }
+.chanson {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%;
+  padding: 8px 12px 8px 8px; border: 1px solid var(--ligne); border-radius: var(--r-s); background: var(--blanc); color: var(--nuit); text-align: left;
+  transition: border-color .2s, box-shadow .2s;
+}
+.chanson:hover { border-color: var(--nuit); }
+.chanson[aria-pressed="true"] { border-color: var(--nuit); box-shadow: inset 0 0 0 1px var(--nuit); }
+.chanson img, .chanson__vide { width: 44px; height: 44px; border-radius: 2px; object-fit: cover; background: var(--taupe-doux); }
+.chanson__texte { display: grid; gap: 2px; min-width: 0; }
+.choix-chanson__etat { margin: 0; color: var(--encre); min-height: 1.5em; }
+.choix-chanson__etat[data-ok="true"] { color: var(--nuit); font-weight: 500; }
+.case { display: flex; gap: 10px; align-items: center; font-size: 13px; cursor: pointer; }
+.case input { width: 18px; height: 18px; accent-color: var(--nuit); margin: 0; }
