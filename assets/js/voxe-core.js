@@ -480,6 +480,7 @@
       v = Math.max(0, Math.min(100, Math.round(v)));
       Voxe.store.enregistrerReglages(v > 0 ? { volume: v, volumeAvantMuet: v } : { volume: 0 });
       if (Voxe.Lecteur.audio) Voxe.Lecteur.audio.volume = this.gain;
+      document.dispatchEvent(new CustomEvent("voxe:volume", { detail: { gain: this.gain } })); // les autres lecteurs (mini-jeux) suivent
       this.peindre();
     },
     basculerMuet() { this.regler(this.niveau > 0 ? 0 : (Voxe.store.reglages().volumeAvantMuet || 80)); },

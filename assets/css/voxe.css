@@ -761,3 +761,6 @@ button { cursor: pointer; }
 .choix-chanson__etat[data-ok="true"] { color: var(--nuit); font-weight: 500; }
 .case { display: flex; gap: 10px; align-items: center; font-size: 13px; cursor: pointer; }
 .case input { width: 18px; height: 18px; accent-color: var(--nuit); margin: 0; }
+
+/* Thème sombre : survol du bouton principal (restait bleu nuit sur bleu nuit) */
+:root[data-theme="sombre"] .btn--principal:hover { background: var(--blanc-marque); color: var(--nuit-marque); }

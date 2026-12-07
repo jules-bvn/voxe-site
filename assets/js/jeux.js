@@ -212,6 +212,11 @@
    * ================================================================ */
   let P = null; // partie en cours
   const sons = { audio: null, coupure: null };
+  // Le curseur de volume de l'en-tête règle aussi le son des jeux, en direct
+  document.addEventListener("voxe:volume", (ev) => { if (sons.audio) sons.audio.volume = ev.detail.gain; });
+  // Toute erreur inattendue s'affiche, au lieu d'un bouton qui ne fait rien
+  window.addEventListener("error", (ev) => Voxe.toast("Erreur : " + (ev.message || "inconnue")));
+  window.addEventListener("unhandledrejection", (ev) => Voxe.toast("Erreur : " + ((ev.reason && ev.reason.message) || ev.reason || "inconnue")));
   function couperSon() { clearTimeout(sons.coupure); if (sons.audio) { sons.audio.pause(); sons.audio = null; } Voxe.Lecteur && Voxe.Lecteur.arreter(); }
   function jouer(url, duree, debut = 0) {
     couperSon();
