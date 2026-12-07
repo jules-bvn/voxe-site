@@ -643,7 +643,7 @@
     figerChrono(Math.round(s[s.length - 1].a), Math.round(s[s.length - 1].a));
     zoneReponse(`<h2 class="t-bloc">Prépare-toi</h2>
       <p class="t-petit">Écoute l'air si tu veux, puis lance-toi : les paroles défilent au rythme du morceau. Chante sans musique, près du micro.</p>
-      <div class="partie__actions"><button class="btn btn--principal" type="button" data-pret>${I("micro")} Je suis prêt</button><button class="btn btn--secondaire" type="button" data-air>${I("lecture")} Écouter l'air</button></div>
+      <div class="partie__actions"><button class="btn btn--principal" type="button" data-karaoke-pret>${I("micro")} Je suis prêt</button><button class="btn btn--secondaire" type="button" data-air>${I("lecture")} Écouter l'air</button></div>
       <p class="t-petit karaoke__note">${R.affichage === "trous" ? "Expert : un mot sur deux est caché, à toi de le retrouver." : R.affichage === "suivante" ? "Difficile : seules la ligne en cours et la suivante s'affichent." : "Toutes les lignes sont affichées."}</p>`);
     const air = $("[data-air]");
     air.addEventListener("click", () => {
@@ -651,7 +651,7 @@
       const a = jouer(m.titre.preview, 30); air.innerHTML = `${I("pause")} Arrêter l'air`;
       a.addEventListener("pause", () => { if (air.isConnected) air.innerHTML = `${I("lecture")} Écouter l'air`; }, { once: true });
     });
-    $("[data-pret]").addEventListener("click", (ev) => preparerMicro(m, ev.currentTarget));
+    $("[data-karaoke-pret]").addEventListener("click", (ev) => preparerMicro(m, ev.currentTarget));
   }
   // Vérifie le micro AVANT de lancer les paroles : demande l'autorisation et explique clairement ce qui bloque.
   async function preparerMicro(m, bouton) {

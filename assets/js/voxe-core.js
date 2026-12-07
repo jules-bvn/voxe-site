@@ -85,7 +85,7 @@
       if (document.body.classList.contains("admin")) return; // le panel admin reste en clair
       this.poser(this.actuel(), false);
       Voxe.$$("[data-theme-bascule]").forEach((b) => {
-        if (b.dataset.pret) return; b.dataset.pret = "1";
+        if (b.dataset.themeBranche) return; b.dataset.themeBranche = "1";
         b.addEventListener("click", () => this.poser(this.actuel() === "sombre" ? "clair" : "sombre", true));
       });
       if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (!this.choisi()) this.poser(this.systeme(), false); });
