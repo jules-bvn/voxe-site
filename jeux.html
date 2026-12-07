@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini-jeux — Voxe</title>
+  <meta name="description" content="Blind test, complète la phrase, trouve la cover et karaoké : choisis ton style et ta difficulté.">
+  <meta name="theme-color" content="#F9F9F9">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/montserrat-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{var t=localStorage.getItem("voxe.theme");if(t!=="clair"&&t!=="sombre")t=matchMedia("(prefers-color-scheme: dark)").matches?"sombre":"clair";document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="assets/css/voxe.css">
+</head>
+<body data-page="jeux">
+  <header class="barre-appli">
+    <div class="conteneur barre-appli__barre">
+      <a class="logo" href="index.html" aria-label="Voxe, accueil"><span class="logo__ecran" aria-hidden="true">V</span><span class="logo__nom">VOXE</span></a>
+      <nav class="onglets" aria-label="Sections">
+        <a class="onglet" href="ecouter.html"><svg class="i" aria-hidden="true"><use href="#i-micro"></use></svg>Chanter</a>
+        <a class="onglet" href="ecouter.html#historique"><svg class="i" aria-hidden="true"><use href="#i-historique"></use></svg>Historique</a>
+        <a class="onglet" href="ecouter.html#favoris"><svg class="i" aria-hidden="true"><use href="#i-etoile"></use></svg>Favoris</a>
+        <a class="onglet" href="jeux.html" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-jeux"></use></svg>Jeux</a>
+      </nav>
+      <div class="volume" data-volume>
+        <button class="icone-btn" type="button" data-muet aria-label="Couper le son"></button>
+        <label class="sr-only" for="volume-curseur">Volume des extraits</label>
+        <input id="volume-curseur" type="range" min="0" max="100" step="1" value="80" data-curseur>
+        <span class="volume__pct" data-volume-pct>80 %</span>
+      </div>
+      <button class="theme-bascule" type="button" data-theme-bascule aria-label="Changer de thème"></button>
+      <div data-compte></div>
+    </div>
+  </header>
+
+  <main class="conteneur jeux">
+    <!-- 1. Choisir -->
+    <section class="jeux-choix" data-vue="choix" aria-labelledby="titre-jeux">
+      <div class="jeux-choix__liste">
+        <h1 class="t-section" id="titre-jeux" data-c="jeux.titre">Mini-jeux</h1>
+        <p class="jeux-choix__intro" data-c="jeux.intro">Dix manches par partie. Choisis ton style et ta difficulté : ton meilleur score reste dans ce navigateur.</p>
+        <div class="cartes-jeu" role="radiogroup" aria-label="Jeu" data-cartes></div>
+      </div>
+
+      <div class="jeux-choix__reglages">
+        <div class="ecran" data-etat="resultat" aria-live="polite"><div class="ecran__contenu" data-apercu></div></div>
+
+        <fieldset class="jeux-bloc">
+          <legend class="jeux-bloc__titre"><span class="t-bloc">Style</span><span class="t-petit">Plusieurs choix possibles</span></legend>
+          <div class="puces" data-styles></div>
+        </fieldset>
+
+        <fieldset class="jeux-bloc">
+          <legend class="jeux-bloc__titre"><span class="t-bloc">Difficulté</span></legend>
+          <div class="niveau" role="radiogroup" aria-label="Difficulté">
+            <label><input type="radio" name="niveau" value="facile" data-niveau><span>Facile</span></label>
+            <label><input type="radio" name="niveau" value="moyen" data-niveau><span>Moyen</span></label>
+            <label><input type="radio" name="niveau" value="difficile" data-niveau><span>Difficile</span></label>
+            <label><input type="radio" name="niveau" value="expert" data-niveau><span>Expert</span></label>
+          </div>
+          <dl class="niveau-detail" data-detail></dl>
+        </fieldset>
+
+        <div class="jeux-choix__actions">
+          <button class="btn btn--principal" type="button" data-lancer>Lancer la partie <svg class="i" aria-hidden="true"><use href="#i-fleche"></use></svg></button>
+          <p class="t-petit" data-note></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Partie (construite par jeux.js) -->
+    <section class="partie" data-vue="partie" aria-label="Partie en cours" hidden></section>
+
+    <!-- 3. Fin de partie -->
+    <section class="fin" data-vue="fin" aria-label="Fin de partie" hidden></section>
+  </main>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/contenu.js"></script>
+  <script src="assets/js/rendu.js"></script>
+  <script src="assets/js/voxe-core.js"></script>
+  <script src="assets/js/jeux-sources.js"></script>
+  <script src="assets/js/jeux.js"></script>
+</body>
+</html>

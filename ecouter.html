@@ -14,10 +14,13 @@
   <header class="barre-appli">
     <div class="conteneur barre-appli__barre">
       <a class="logo" href="index.html" aria-label="Voxe, accueil"><span class="logo__ecran" aria-hidden="true">V</span><span class="logo__nom">VOXE</span></a>
-      <nav class="onglets" role="tablist" aria-label="Sections">
+      <nav class="onglets" aria-label="Sections">
+        <div class="onglets__tabs" role="tablist" aria-label="Sections de l'appli">
         <button class="onglet" role="tab" id="tab-ecouter" aria-controls="panneau-ecouter" aria-selected="true"><svg class="i" aria-hidden="true"><use href="#i-micro"></use></svg>Chanter</button>
         <button class="onglet" role="tab" id="tab-historique" aria-controls="panneau-historique" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-historique"></use></svg>Historique</button>
         <button class="onglet" role="tab" id="tab-favoris" aria-controls="panneau-favoris" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-etoile"></use></svg>Favoris</button>
+        </div>
+        <a class="onglet" href="jeux.html"><svg class="i" aria-hidden="true"><use href="#i-jeux"></use></svg>Jeux</a>
       </nav>
       <div class="volume" data-volume>
         <button class="icone-btn" type="button" data-muet aria-label="Couper le son"></button>

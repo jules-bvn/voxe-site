@@ -12,7 +12,8 @@ window.VOXE_CONTENU = {
     "liens": [
       { "texte": "Comment il vérifie", "lien": "#verification" },
       { "texte": "Réglages", "lien": "#reglages" },
-      { "texte": "Appli iPhone", "lien": "#appli" }
+      { "texte": "Appli iPhone", "lien": "#appli" },
+      { "texte": "Mini-jeux", "lien": "jeux.html" }
     ],
     "connexion": "Connexion",
     "inscription": "Créer un compte"
@@ -115,6 +116,78 @@ window.VOXE_CONTENU = {
     ]
   },
   "artistes": ["Gazo", "Ninho", "Jul", "Booba", "PNL", "Damso", "Hamza", "Maes", "Tiakola", "SDM", "Werenoi", "Bouss", "PLK", "SCH", "Niska", "Kaaris", "Nekfeu", "Orelsan", "Vald", "Laylow", "Freeze Corleone", "Aya Nakamura", "Soolking", "Lacrim", "Zola", "Koba LaD", "Leto", "Heuss L'Enfoiré", "Kalash Criminel", "Josman", "Luidji", "Dinos", "Alpha Wann", "Alonzo", "Soprano", "Gims", "Dadju", "Tayc", "Keblack", "Naza", "MHD", "Hornet La Frappe", "Sofiane", "Rohff", "Dosseh", "Gradur", "Rim'K", "13 Block", "Favé", "Kerchak", "Ziak", "La Mano 1.9", "Jungeli", "Yamê", "Central Cee", "Dave", "Stormzy", "Skepta", "Headie One", "Fredo", "Digga D", "Aitch", "J Hus", "M Huncho", "Nemzzz", "Ed Sheeran", "Drake", "Travis Scott", "Kendrick Lamar", "Future", "Young Thug", "Lil Baby", "21 Savage", "Metro Boomin", "Kanye West", "Playboi Carti", "Gunna", "Offset", "Quavo", "Lil Durk", "Kodak Black", "Pop Smoke", "Juice WRLD", "XXXTentacion", "Eminem", "50 Cent", "Snoop Dogg", "Rick Ross", "Nicki Minaj", "Cardi B", "SZA", "The Weeknd", "Post Malone", "Chris Brown", "Lil Uzi Vert", "A$AP Rocky", "J. Cole", "Don Toliver", "Bad Bunny", "Rosalía", "Quevedo", "Morad", "Myke Towers", "Eladio Carrión", "Rels B", "C. Tangana"],
+  "jeux": {
+    "titre": "Mini-jeux",
+    "intro": "Blind test, paroles à compléter, pochettes à reconnaître et karaoké. Choisis ton style et ta difficulté : ton meilleur score reste dans ce navigateur.",
+    "jeux": {
+      "blind": {
+        "nom": "Blind test",
+        "description": "Un extrait démarre : trouve le titre avant qu'il s'arrête.",
+        "regle": "Bonne réponse avant la fin : 100 pts, plus 10 par seconde restante. Trois bonnes d'affilée : les points comptent double."
+      },
+      "phrase": {
+        "nom": "Complète la phrase",
+        "description": "Une ligne de paroles, un mot manque. À toi de le retrouver.",
+        "regle": "Voxe accepte ce qui se prononce pareil : « vile » compte comme « ville ». L'indice coûte 50 pts."
+      },
+      "cover": {
+        "nom": "Trouve la cover",
+        "description": "La pochette se dévoile petit à petit : reconnais l'album.",
+        "regle": "La pochette se précise au fil des secondes. Plus tu réponds tôt, plus tu marques."
+      },
+      "karaoke": {
+        "nom": "Karaoké",
+        "description": "Les paroles défilent en rythme : chante, Voxe te note au micro.",
+        "regle": "Chante les lignes affichées près du micro. Chaque mot reconnu compte : 100 % = 1 000 pts."
+      }
+    },
+    "styles": [
+      {
+        "nom": "Rap FR",
+        "artistes": "Ninho, Jul, Gazo, PNL, Damso, SCH, Booba, Niska, Tiakola, Werenoi, Hamza, Nekfeu, Orelsan, Vald, Laylow, Josman, Alonzo, Soprano, Leto, Koba LaD, Zola, Naps"
+      },
+      {
+        "nom": "Rap US",
+        "artistes": "Drake, Travis Scott, Kendrick Lamar, Future, Lil Baby, 21 Savage, J. Cole, Eminem, 50 Cent, Kanye West, Playboi Carti, Lil Uzi Vert, Post Malone, Pop Smoke, A$AP Rocky, Nicki Minaj"
+      },
+      {
+        "nom": "Drill",
+        "artistes": "Central Cee, Headie One, Digga D, Pop Smoke, Fivio Foreign, Kerchak, Ziak, Freeze Corleone, Gazo, Unknown T"
+      },
+      {
+        "nom": "Pop",
+        "artistes": "Dua Lipa, The Weeknd, Ed Sheeran, Taylor Swift, Billie Eilish, Harry Styles, Ariana Grande, Bruno Mars, Rihanna, Angèle, Lady Gaga, Miley Cyrus"
+      },
+      {
+        "nom": "R&B",
+        "artistes": "SZA, Chris Brown, Usher, Beyoncé, Frank Ocean, Brent Faiyaz, Tayc, Dadju, H.E.R., Summer Walker, Daniel Caesar"
+      },
+      {
+        "nom": "Afro",
+        "artistes": "Burna Boy, Wizkid, Rema, Tems, Davido, Asake, Aya Nakamura, Jungeli, Ayra Starr, CKay"
+      },
+      {
+        "nom": "Reggaeton",
+        "artistes": "Bad Bunny, J Balvin, Karol G, Feid, Daddy Yankee, Ozuna, Rauw Alejandro, Myke Towers, Anuel AA"
+      },
+      {
+        "nom": "Rock",
+        "artistes": "Arctic Monkeys, Imagine Dragons, Coldplay, Muse, Red Hot Chili Peppers, Nirvana, Linkin Park, Queen, Foo Fighters, The Killers"
+      },
+      {
+        "nom": "Variété FR",
+        "artistes": "Stromae, Indila, Céline Dion, Johnny Hallyday, Jean-Jacques Goldman, Zaz, Vianney, Calogero, Kendji Girac, Louane, Christophe Maé"
+      },
+      {
+        "nom": "Années 2000",
+        "artistes": "Eminem, Rihanna, Beyoncé, Sean Paul, Usher, The Black Eyed Peas, Diam's, 50 Cent, Shakira, Akon, Nelly Furtado"
+      },
+      {
+        "nom": "Années 2010",
+        "artistes": "Stromae, Gims, PNL, Drake, Adele, Sexion d'Assaut, Booba, Pharrell Williams, Sia, Avicii, Major Lazer"
+      }
+    ]
+  },
   "couleurs": {
     "perle": "#F9F9F9",
     "taupe": "#A69585",

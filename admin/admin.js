@@ -100,6 +100,14 @@
       { titre: "Résultats", champs: [{ t: "liste", c: "demo.resultats", l: "Résultats", nom: "Résultat", nouveau: { titre: "Nouveau morceau", artiste: "", score: 50, source: "Mélodie", passage: "", certain: false }, champs: [T("titre", "Titre"), T("artiste", "Artiste"), { t: "nombre", c: "score", l: "%" }, { t: "select", c: "source", l: "Source", options: ["Mélodie + paroles", "Paroles", "Mélodie"] }, T("passage", "Passage (m:ss)"), { t: "case", c: "certain", l: "Paroles vérifiées (sûr)" }] }] },
     ] },
     { id: "artistes", titre: "Artistes (suggestions)", intro: "La liste proposée quand on tape un nom d'artiste. Les premiers sont mis en avant.", groupes: [{ titre: "Liste", champs: [{ t: "lignes", c: "artistes", l: "Un artiste par ligne" }] }] },
+    { id: "jeux", titre: "Mini-jeux", intro: "Textes de la page Jeux et artistes de chaque style. Les titres, extraits et pochettes viennent d'Apple Music, les paroles de LRCLIB.", groupes: [
+      { titre: "Page", champs: [T("jeux.titre", "Titre"), Z("jeux.intro", "Introduction")] },
+      { titre: "Blind test", champs: [T("jeux.jeux.blind.nom", "Nom"), Z("jeux.jeux.blind.description", "Description (carte)"), Z("jeux.jeux.blind.regle", "Règle (écran)")] },
+      { titre: "Complète la phrase", champs: [T("jeux.jeux.phrase.nom", "Nom"), Z("jeux.jeux.phrase.description", "Description (carte)"), Z("jeux.jeux.phrase.regle", "Règle (écran)")] },
+      { titre: "Trouve la cover", champs: [T("jeux.jeux.cover.nom", "Nom"), Z("jeux.jeux.cover.description", "Description (carte)"), Z("jeux.jeux.cover.regle", "Règle (écran)")] },
+      { titre: "Karaoké", champs: [T("jeux.jeux.karaoke.nom", "Nom"), Z("jeux.jeux.karaoke.description", "Description (carte)"), Z("jeux.jeux.karaoke.regle", "Règle (écran)")] },
+      { titre: "Styles", champs: [{ t: "liste", c: "jeux.styles", l: "Styles proposés", nom: "Style", nouveau: { nom: "Nouveau style", artistes: "" }, champs: [T("nom", "Nom du style"), Z("artistes", "Artistes", "Séparés par des virgules. Une dizaine d'artistes suffit.")] }] },
+    ] },
     { id: "couleurs", titre: "Couleurs", intro: "Palette du site (palette 03 par défaut).", groupes: [{ titre: "Palette", champs: [
       { t: "couleur", c: "couleurs.perle", l: "Blanc perle (fond)" }, { t: "couleur", c: "couleurs.taupe", l: "Taupe chaud (façade)" }, { t: "couleur", c: "couleurs.nuit", l: "Bleu nuit (texte, boutons)" },
       { t: "couleur", c: "couleurs.taupe-doux", l: "Taupe doux (fonds secondaires)" }, { t: "couleur", c: "couleurs.ligne", l: "Filets" }, { t: "couleur", c: "couleurs.taupe-texte", l: "Taupe texte" },

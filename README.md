@@ -6,6 +6,7 @@ Site statique HTML/CSS/JS, sans framework ni étape de build. Il comporte trois 
 |---|---|
 | `index.html` | Accueil. Le poste (écran, bouton Chanter, réglages, touches 1–6, artiste) fonctionne vraiment : on a droit à 1 écoute sans compte. |
 | `connexion.html` | Connexion par email, Apple ou Google ; `?mode=inscription` affiche la création de compte. |
+| `jeux.html` | Mini-jeux : blind test, complète la phrase, trouve la cover, karaoké (style + difficulté, 10 manches, records dans le navigateur). |
 | `ecouter.html` | Appli web connectée : onglets Chanter, Historique et Favoris. |
 
 ## Lancer en local
@@ -89,3 +90,13 @@ Bouton soleil/lune en haut de chaque page. Sans choix, le site suit le réglage 
 ## Extraits audio
 
 Chaque résultat (y compris celui affiché sur l'écran) a un bouton ▶. Si le moteur renvoie `preview_url`, c'est lui qui est joué ; sinon le site cherche l'extrait de 30 s d'Apple Music via l'API iTunes Search (gratuite, sans clé) à partir du titre et de l'artiste, et le coupe à 8/12/15 s selon le réglage.
+
+## Mini-jeux (`jeux.html`)
+
+- **Sources, sans clé ni serveur** : titres, extraits de 30 s et pochettes via l'API iTunes Search d'Apple (`jeux-sources.js`, repli JSONP si besoin) ; paroles via LRCLIB (API ouverte, CORS autorisé). Les réponses sont mises en cache pour la session.
+- **Styles** : chaque style = une liste d'artistes, réglable dans l'admin (section « Mini-jeux »). Apple limite à ~20 recherches par minute : une partie interroge 10 artistes au plus.
+- **Niveaux** : définis dans `JEUX` en haut de `jeux.js` (nombre de choix, durée d'extrait, temps, flou/mosaïque, lignes de karaoké).
+- **Points** : 100 + 10 par seconde restante, ×2 à partir de 3 bonnes d'affilée, indice −50. Karaoké : % de mots reconnus × 10.
+- **Karaoké** : reconnaissance vocale du navigateur (Web Speech API : Chrome, Edge, Safari ; pas Firefox). Les paroles défilent avec les temps de LRCLIB ; Voxe compare ce qu'il entend aux paroles, mot à mot et « au son » (`J.aligner`).
+- **Réponses écrites** : tolèrent fautes de frappe et homophones (`J.correspond`, `J.phonetique`).
+- Records et dernières parties : `localStorage` (`voxe.jeux.records`, `voxe.jeux.parties`).

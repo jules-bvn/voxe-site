@@ -23,3 +23,9 @@
 - Dépôt privé `jules-bvn/voxe-site`, offre Vercel Hobby : un push d'un collaborateur extérieur n'est pas déployé automatiquement, Jules doit faire « Redeploy ».
 - Sous Windows, en cas de « Repository not found » : `cmdkey /delete:git:https://github.com`.
 - Ne jamais committer de clés ACRCloud ni de jetons : le moteur Python vit dans un dépôt privé à part (Secrets Hugging Face).
+
+## Mini-jeux
+- `jeux.html` + `assets/js/jeux-sources.js` (iTunes Search + LRCLIB + comparaison phonétique) + `assets/js/jeux.js` (4 jeux, 3 vues : choix / partie / fin). Règles des niveaux : objet `JEUX` dans jeux.js.
+- Textes et styles (listes d'artistes) dans `contenu.js` → `jeux`, éditables dans l'admin (section « Mini-jeux »).
+- Tests : simuler `itunes.apple.com`, `lrclib.net` et l'audio avec `context.route`, et `SpeechRecognition` avec `add_init_script` (headless n'a pas de vraie reconnaissance vocale).
+- Toujours `git pull` avant de modifier : Jules pousse aussi sur le dépôt.
